@@ -1,7 +1,6 @@
 package com.jsb.nes.cartridge;
 
 import com.jsb.nes.common.exception.NesCartridgeDataTruncatedException;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -21,7 +20,7 @@ public class CartridgeReaderTest {
     private static final int THREE_PAGES_CHR_ROM_LEN = (8192 * 3);
     private static final int PRG_RAM_LEN = 8192;
 
-    CartridgeReader uut = new CartridgeReader();
+    CartridgeReader classUnderTest = new CartridgeReader();
 
     /**
      * All goes well.  Valid header, 3 pages PRG-ROM, 2 pages CHR-ROM, no trainer.
@@ -40,7 +39,7 @@ public class CartridgeReaderTest {
         Arrays.fill(data, chrStart, totalLength - 1, (byte) 20);  // Three CHR pages of 20s
 
         // Act
-        CartridgeContent content = uut.read(new DataInputStream(new ByteArrayInputStream(data)));
+        CartridgeContent content = classUnderTest.read(new DataInputStream(new ByteArrayInputStream(data)));
 
         // Assert
         CartridgeContent.HeaderData headerData = content.headerData();
@@ -74,7 +73,7 @@ public class CartridgeReaderTest {
         Arrays.fill(data, chrStart, totalLength - 1, (byte) 20);  // Three CHR pages of 20s
 
         // Act
-        CartridgeContent content = uut.read(new DataInputStream(new ByteArrayInputStream(data)));
+        CartridgeContent content = classUnderTest.read(new DataInputStream(new ByteArrayInputStream(data)));
 
         // Assert
         CartridgeContent.HeaderData headerData = content.headerData();
@@ -104,7 +103,7 @@ public class CartridgeReaderTest {
         Arrays.fill(data, prgStart, totalLength - 1, (byte) 10);    // Two PRG pages of 10s
 
         // Act
-        CartridgeContent content = uut.read(new DataInputStream(new ByteArrayInputStream(data)));
+        CartridgeContent content = classUnderTest.read(new DataInputStream(new ByteArrayInputStream(data)));
 
         // Assert
         CartridgeContent.HeaderData headerData = content.headerData();
@@ -129,7 +128,7 @@ public class CartridgeReaderTest {
 
         // Act & Assert
         try {
-            CartridgeContent content = uut.read(new DataInputStream(new ByteArrayInputStream(data)));
+            CartridgeContent content = classUnderTest.read(new DataInputStream(new ByteArrayInputStream(data)));
             fail("Expected data truncation exception");
         } catch (NesCartridgeDataTruncatedException e) {
             String msg = e.getMessage();
@@ -148,7 +147,7 @@ public class CartridgeReaderTest {
 
         // Act & Assert
         try {
-            CartridgeContent content = uut.read(new DataInputStream(new ByteArrayInputStream(data)));
+            CartridgeContent content = classUnderTest.read(new DataInputStream(new ByteArrayInputStream(data)));
             fail("Expected data truncation exception");
         } catch (NesCartridgeDataTruncatedException e) {
             String msg = e.getMessage();
@@ -167,7 +166,7 @@ public class CartridgeReaderTest {
 
         // Act & Assert
         try {
-            CartridgeContent content = uut.read(new DataInputStream(new ByteArrayInputStream(data)));
+            CartridgeContent content = classUnderTest.read(new DataInputStream(new ByteArrayInputStream(data)));
             fail("Expected data truncation exception");
         } catch (NesCartridgeDataTruncatedException e) {
             String msg = e.getMessage();
@@ -186,7 +185,7 @@ public class CartridgeReaderTest {
 
         // Act & Assert
         try {
-            CartridgeContent content = uut.read(new DataInputStream(new ByteArrayInputStream(data)));
+            CartridgeContent content = classUnderTest.read(new DataInputStream(new ByteArrayInputStream(data)));
             fail("Expected data truncation exception");
         } catch (NesCartridgeDataTruncatedException e) {
             String msg = e.getMessage();

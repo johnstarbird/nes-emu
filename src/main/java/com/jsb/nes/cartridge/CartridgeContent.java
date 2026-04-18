@@ -7,8 +7,8 @@ public record CartridgeContent (
         byte[] chrRomData) {
 
     public record HeaderData(
-            int prgRomSize,     // In 16 KiB pages
-            int chrRomSize,     // In 8 KiB pages.  If 0, uses CHR-RAM instead
+            int prgRomSize,     // In bytes
+            int chrRomSize,     // In bytes.
             byte flags6,
             byte flags7) {
     }
