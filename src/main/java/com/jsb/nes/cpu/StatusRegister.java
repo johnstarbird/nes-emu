@@ -10,15 +10,15 @@ public class StatusRegister {
     //     clear, and query it all day long if you want to, though.
     // - Flag B indicates a software interrupt.
     // - Flag 1 is unused, and is always pushed to the stack set.
-    private static final int FLAG_CARRY = 0b0000_0001;
-    private static final int FLAG_ZERO = 0b0000_0010;
-    private static final int FLAG_INTERRUPT_DISABLE = 0b0000_0100;
-    private static final int FLAG_DECIMAL = 0b0000_1000;
-    private static final int FLAG_B = 0b0001_0000;
-    private static final int FLAG_1 = 0b0010_0000;
-    private static final int FLAG_OVERFLOW = 0b0100_0000;
-    private static final int FLAG_NEGATIVE = 0b1000_0000;
-    private static final int FLAG_MASK = 0b1111_1111;
+    public static final int FLAG_CARRY = 0b0000_0001;
+    public static final int FLAG_ZERO = 0b0000_0010;
+    public static final int FLAG_INTERRUPT_DISABLE = 0b0000_0100;
+    public static final int FLAG_DECIMAL = 0b0000_1000;
+    public static final int FLAG_B = 0b0001_0000;
+    public static final int FLAG_1 = 0b0010_0000;
+    public static final int FLAG_OVERFLOW = 0b0100_0000;
+    public static final int FLAG_NEGATIVE = 0b1000_0000;
+    public static final int FLAG_MASK = 0b1111_1111;
 
     private int value = FLAG_1;     // Since it's always set anyway
 
