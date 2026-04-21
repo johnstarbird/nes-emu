@@ -1,6 +1,36 @@
 package com.jsb.nes.cpu;
 
-import jakarta.inject.Inject;
+import com.jsb.nes.cpu.executionfsms.AbsoluteReadFsm;
+import com.jsb.nes.cpu.executionfsms.AbsoluteStoreFsm;
+import com.jsb.nes.cpu.executionfsms.AbsoluteXReadFsm;
+import com.jsb.nes.cpu.executionfsms.AbsoluteXStoreFsm;
+import com.jsb.nes.cpu.executionfsms.AbsoluteYReadFsm;
+import com.jsb.nes.cpu.executionfsms.AbsoluteYStoreFsm;
+import com.jsb.nes.cpu.executionfsms.BranchFsm;
+import com.jsb.nes.cpu.executionfsms.ImmediateFsm;
+import com.jsb.nes.cpu.executionfsms.IndirectXReadFsm;
+import com.jsb.nes.cpu.executionfsms.IndirectXStoreFsm;
+import com.jsb.nes.cpu.executionfsms.IndirectYReadFsm;
+import com.jsb.nes.cpu.executionfsms.IndirectYStoreFsm;
+import com.jsb.nes.cpu.executionfsms.InterruptFsm;
+import com.jsb.nes.cpu.executionfsms.InterruptReturnFsm;
+import com.jsb.nes.cpu.executionfsms.JumpAbsoluteFsm;
+import com.jsb.nes.cpu.executionfsms.JumpIndirectFsm;
+import com.jsb.nes.cpu.executionfsms.JumpSubFsm;
+import com.jsb.nes.cpu.executionfsms.PullFsm;
+import com.jsb.nes.cpu.executionfsms.PushFsm;
+import com.jsb.nes.cpu.executionfsms.ReturnSubFsm;
+import com.jsb.nes.cpu.executionfsms.RmwAbsoluteFsm;
+import com.jsb.nes.cpu.executionfsms.RmwAbsoluteXFsm;
+import com.jsb.nes.cpu.executionfsms.RmwZeroPageFsm;
+import com.jsb.nes.cpu.executionfsms.RmwZeroPageXFsm;
+import com.jsb.nes.cpu.executionfsms.SingleByteFsm;
+import com.jsb.nes.cpu.executionfsms.ZeroPageReadFsm;
+import com.jsb.nes.cpu.executionfsms.ZeroPageStoreFsm;
+import com.jsb.nes.cpu.executionfsms.ZeroPageXReadFsm;
+import com.jsb.nes.cpu.executionfsms.ZeroPageXStoreFsm;
+import com.jsb.nes.cpu.executionfsms.ZeroPageYReadFsm;
+import com.jsb.nes.cpu.executionfsms.ZeroPageYStoreFsm;
 
 /**
  * Type of instruction being executed.  This will indicate what states will be
@@ -11,62 +41,62 @@ public enum ExecutionType {
      * Single byte instruction (other than BRK, RTS, and RTI).  They only affect
      * the internal state of the CPU
      */
-    SINGLE_BYTE(new ExecutionFsm.SingleByteFsm()),
+    SINGLE_BYTE(new SingleByteFsm()),
 
     /**
      * Immediate addressing instruction.  Data is in the byte following the opcode.
      */
-    IMMEDIATE(new ExecutionFsm.ImmediateFsm()),
+    IMMEDIATE(new ImmediateFsm()),
 
     /**
      * Zero-page addressing read operation.  The byte following the opcode contains
      * the effective zero-page address of the data.  The X and Y variants use the
      * corresponding index register as an offset from the effective address.
      */
-    ZERO_PAGE_READ(new ExecutionFsm.ZeroPageReadFsm()),
-    ZERO_PAGE_X_READ(new ExecutionFsm.ZeroPageXReadFsm()),
-    ZERO_PAGE_Y_READ(new ExecutionFsm.ZeroPageYReadFsm()),
+    ZERO_PAGE_READ(new ZeroPageReadFsm()),
+    ZERO_PAGE_X_READ(new ZeroPageXReadFsm()),
+    ZERO_PAGE_Y_READ(new ZeroPageYReadFsm()),
 
     /**
      * Absolute addressing read operation.  The two bytes following the opcode contain
      * the effective address of the data, low byte then high.  The X and Y variants use
      * the corresponding index register as an offset from the effective address.
      */
-    ABSOLUTE_READ(new ExecutionFsm.AbsoluteReadFsm()),
-    ABSOLUTE_X_READ(new ExecutionFsm.AbsoluteXReadFsm()),
-    ABSOLUTE_Y_READ(new ExecutionFsm.AbsoluteYReadFsm()),
+    ABSOLUTE_READ(new AbsoluteReadFsm()),
+    ABSOLUTE_X_READ(new AbsoluteXReadFsm()),
+    ABSOLUTE_Y_READ(new AbsoluteYReadFsm()),
 
     /**
      * Also called Indexed Indirect.  Byte following the opcode contains the zero-page base
      * address.  This has the X register added to it (ignoring overflow).  The base address
      * and the following byte (again, ignoring overflow) comprise the effective address to read.
      */
-    INDIRECT_X_READ(new ExecutionFsm.IndirectXReadFsm()),
+    INDIRECT_X_READ(new IndirectXReadFsm()),
 
     /**
      * Also called Indirect Indexed.  Byte following the opcode contains the zero-page base
      * address.  The base address and the following byte, plus the Y register value, comprise
      * the effective address to read.
      */
-    INDIRECT_Y_READ(new ExecutionFsm.IndirectYReadFsm()),
+    INDIRECT_Y_READ(new IndirectYReadFsm()),
 
     /**
      * Zero-page addressing store operation.  The byte following the opcode contains
      * the effective zero-page address of the data.  The X and Y variants use the
      * corresponding index register as an offset from the effective address.
      */
-    ZERO_PAGE_STORE(new ExecutionFsm.ZeroPageStoreFsm()),
-    ZERO_PAGE_X_STORE(new ExecutionFsm.ZeroPageXStoreFsm()),
-    ZERO_PAGE_Y_STORE(new ExecutionFsm.ZeroPageYStoreFsm()),
+    ZERO_PAGE_STORE(new ZeroPageStoreFsm()),
+    ZERO_PAGE_X_STORE(new ZeroPageXStoreFsm()),
+    ZERO_PAGE_Y_STORE(new ZeroPageYStoreFsm()),
 
     /**
      * Absolute addressing store operation.  The two bytes following the opcode contain
      * the effective address of the data, low byte then high.  The X and Y variants use
      * the corresponding index register as an offset from the effective address.
      */
-    ABSOLUTE_STORE(new ExecutionFsm.AbsoluteStoreFsm()),
-    ABSOLUTE_X_STORE(new ExecutionFsm.AbsoluteXStoreFsm()),
-    ABSOLUTE_Y_STORE(new ExecutionFsm.AbsoluteYStoreFsm()),
+    ABSOLUTE_STORE(new AbsoluteStoreFsm()),
+    ABSOLUTE_X_STORE(new AbsoluteXStoreFsm()),
+    ABSOLUTE_Y_STORE(new AbsoluteYStoreFsm()),
 
     /**
      * Also called Indexed Indirect.  Byte following the opcode contains the zero-page base
@@ -74,51 +104,51 @@ public enum ExecutionType {
      * and the following byte (again, ignoring overflow) comprise the effective address to
      * store.  The only opcode that uses this type is STA.
      */
-    INDIRECT_X_STORE(new ExecutionFsm.IndirectXStoreFsm()),
+    INDIRECT_X_STORE(new IndirectXStoreFsm()),
 
     /**
      * Also called Indirect Indexed.  Byte following the opcode contains the zero-page base
      * address.  The base address and the following byte, plus the Y register value, comprise
      * the effective address to store.  The only opcode that uses this type is STA.
      */
-    INDIRECT_Y_STORE(new ExecutionFsm.IndirectYStoreFsm()),
+    INDIRECT_Y_STORE(new IndirectYStoreFsm()),
 
     /**
      * Read-modify-write.
      */
-    RMW_ZERO_PAGE(new ExecutionFsm.RmwZeroPageFsm()),
-    RMW_ZERO_PAGE_X(new ExecutionFsm.RmwZeroPageXFsm()),
-    RMW_ABSOLUTE(new ExecutionFsm.RmwAbsoluteFsm()),
-    RMW_ABSOLUTE_X(new ExecutionFsm.RmwAbsoluteXFsm()),
+    RMW_ZERO_PAGE(new RmwZeroPageFsm()),
+    RMW_ZERO_PAGE_X(new RmwZeroPageXFsm()),
+    RMW_ABSOLUTE(new RmwAbsoluteFsm()),
+    RMW_ABSOLUTE_X(new RmwAbsoluteXFsm()),
 
     /**
      * Stack operations.  I'd rather use the term "pop" than "pull", but that's the way
      * it's documented.
      */
-    PUSH(new ExecutionFsm.PushFsm()),
-    PULL(new ExecutionFsm.PullFsm()),
+    PUSH(new PushFsm()),
+    PULL(new PullFsm()),
 
     /**
      * Jump to subroutine.  It's the only opcode that uses this execution type.  It's always
      * an absolute two-byte address.  It pushes the PC to the stack then jumps to the
      * effective address.  RTS pops the address off the stack and loads it into the PC.
      */
-    JSR(new ExecutionFsm.JumpSubFsm()),
-    RTS(new ExecutionFsm.ReturnSubFsm()),
+    JSR(new JumpSubFsm()),
+    RTS(new ReturnSubFsm()),
 
     /**
      * JMP is the only opcode that uses these execution types.  The indirect form uses the
      * opcode bytes as a base pointer, then jumps to the effective address it points to.
      */
-    JMP_ABSOLUTE(new ExecutionFsm.JumpAbsoluteFsm()),
-    JMP_INDIRECT(new ExecutionFsm.JumpIndirectFsm()),
+    JMP_ABSOLUTE(new JumpAbsoluteFsm()),
+    JMP_INDIRECT(new JumpIndirectFsm()),
 
     /**
      * Branch relative.  Adds the byte after the opcode to the PC if the operation's
      * criteria are met.  There is a one-cycle penalty if the branch is taken, and a
      * second penalty if it crosses a page boundary.
      */
-    BRANCH(new ExecutionFsm.BranchFsm()),
+    BRANCH(new BranchFsm()),
 
     /**
      * BRK uses this execution type.  It is also used for processing other interrupts, but
@@ -126,8 +156,8 @@ public enum ExecutionType {
      * registers to the stack, then writes the appropriate vector to the PC.  Return from
      * interrupt essentially does the same in reverse order
      */
-    INTERRUPT(new ExecutionFsm.InterruptFsm()),
-    INTERRUPT_RETURN(new ExecutionFsm.InterruptReturnFsm())
+    INTERRUPT(new InterruptFsm()),
+    INTERRUPT_RETURN(new InterruptReturnFsm())
     ;
 
     private final ExecutionFsm executionFsm;
