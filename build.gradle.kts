@@ -4,6 +4,7 @@ plugins {
     id("org.javamodularity.moduleplugin") version "1.8.15"
     id("org.openjfx.javafxplugin") version "0.1.0"
     id("org.beryx.jlink") version "3.0.1"
+    id("com.bakdata.mockito") version "1.8.1"   // Fixes Mockito inline-agent warning
 }
 
 group = "com.jsb"

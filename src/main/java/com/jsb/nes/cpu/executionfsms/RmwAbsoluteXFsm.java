@@ -7,7 +7,7 @@ import java.util.List;
 public class RmwAbsoluteXFsm extends ExecutionFsm {
     public RmwAbsoluteXFsm() {
         this.steps = List.of(
-                (ctx) -> fsmUtil.setEffectiveAddressLowIndexed(ctx, fsmUtil.pcNextByte(ctx), ctx.registers.x),
+                (ctx) -> fsmUtil.setEffectiveAddressLowIndexed(ctx, fsmUtil.pcNextByte(ctx), ctx.registers.getX()),
                 (ctx) -> fsmUtil.setEffectiveAddressHigh(ctx, fsmUtil.pcNextByte(ctx)),
                 fsmUtil::nop,   // Data discarded
                 (ctx) -> ctx.data = ctx.memory.read(ctx.getEffectiveAddress()),

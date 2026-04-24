@@ -7,10 +7,13 @@ import java.util.List;
 public class AbsoluteXStoreFsm extends ExecutionFsm {
     public AbsoluteXStoreFsm() {
         this.steps = List.of(
-                (ctx) -> fsmUtil.setEffectiveAddressLowIndexed(ctx, fsmUtil.pcNextByte(ctx), ctx.registers.x),
+                (ctx) -> fsmUtil.setEffectiveAddressLowIndexed(ctx, fsmUtil.pcNextByte(ctx), ctx.registers.getX()),
                 (ctx) -> fsmUtil.setEffectiveAddressHigh(ctx, fsmUtil.pcNextByte(ctx)),
-                fsmUtil::nop,   // Discards actual data
-                this::opcodeAction,     // Performs actual write
+                (ctx) -> {},   // Reads and discards actual data
+                (ctx) -> {
+                    opcodeAction(ctx);
+                    ctx.memory.write(ctx.getEffectiveAddress(), (byte) ctx.data);
+                },
                 this::finish
         );
     }

@@ -7,7 +7,7 @@ import java.util.List;
 public class AbsoluteXReadFsm extends ExecutionFsm {
     public AbsoluteXReadFsm() {
         this.steps = List.of(
-                (ctx) -> fsmUtil.setEffectiveAddressLowIndexed(ctx, fsmUtil.pcNextByte(ctx), ctx.registers.x),
+                (ctx) -> fsmUtil.setEffectiveAddressLowIndexed(ctx, fsmUtil.pcNextByte(ctx), ctx.registers.getX()),
                 (ctx) -> fsmUtil.setEffectiveAddressHigh(ctx, fsmUtil.pcNextByte(ctx)),
                 (ctx) -> {
                     if (!ctx.pageCross) {

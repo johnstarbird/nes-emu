@@ -10,7 +10,7 @@ public class JumpAbsoluteFsm extends ExecutionFsm {
                 (ctx) -> ctx.effectiveAddressLow = fsmUtil.pcNextByte(ctx),
                 (ctx) -> ctx.effectiveAddressHigh = fsmUtil.pcNextByte(ctx),
                 (ctx) -> {
-                    ctx.registers.pc.set(ctx.getEffectiveAddress());
+                    ctx.registers.getPc().set(ctx.getEffectiveAddress());
                     finish(ctx);
                 }
         );

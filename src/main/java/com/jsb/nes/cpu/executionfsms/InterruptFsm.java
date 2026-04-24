@@ -14,16 +14,16 @@ public class InterruptFsm extends ExecutionFsm {
                     // instruction so that it doesn't execute BRK again when it returns.  For all other
                     // interrupts, the PC is pointing to the interrupted instruction, so keep it there.
                     if (ctx.currentInterrupt == Interrupt.BRK) {
-                        ctx.registers.pc.increment();
+                        ctx.registers.getPc().increment();
                     }
                 },
-                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.pc.get() >> 8)),     // High byte
-                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.pc.get() & 0xFF)),   // Low byte
+                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.getPc().get() >> 8)),     // High byte
+                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.getPc().get() & 0xFF)),   // Low byte
                 (ctx) -> {
                     // The B flag isn't actually a bit in the status register, but an internal signal
                     // in the CPU.  By pushing it with the status register, it can be used to distinguish
                     // between a BRK and an IRQ, since they both use the same interrupt vector.
-                    int status = ctx.registers.status.get();
+                    int status = ctx.registers.getStatus().get();
                     if (ctx.currentInterrupt == Interrupt.BRK) {
                         status |= StatusRegister.FLAG_B;
                     } else {
@@ -34,7 +34,7 @@ public class InterruptFsm extends ExecutionFsm {
                 (ctx) -> ctx.effectiveAddressLow = ctx.memory.read(ctx.currentInterrupt.getVector()),
                 (ctx) -> ctx.effectiveAddressHigh = ctx.memory.read(ctx.currentInterrupt.getVector() + 1),
                 (ctx) -> {
-                    ctx.registers.pc.set(ctx.getEffectiveAddress());
+                    ctx.registers.getPc().set(ctx.getEffectiveAddress());
                     finish(ctx);
                 }
         );

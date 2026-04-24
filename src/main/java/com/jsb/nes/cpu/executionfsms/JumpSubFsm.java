@@ -9,11 +9,11 @@ public class JumpSubFsm extends ExecutionFsm {
         this.steps = List.of(
                 (ctx) -> ctx.effectiveAddressLow = fsmUtil.pcNextByte(ctx),
                 fsmUtil::nop,   // Stack pointer data, discarded
-                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.pc.get() >> 8)),     // High byte
-                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.pc.get() & 0xFF)),   // Low byte
+                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.getPc().get() >> 8)),     // High byte
+                (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.getPc().get() & 0xFF)),   // Low byte
                 (ctx) -> ctx.effectiveAddressHigh = fsmUtil.pcNextByte(ctx),
                 (ctx) -> {
-                    ctx.registers.pc.set(ctx.getEffectiveAddress());
+                    ctx.registers.getPc().set(ctx.getEffectiveAddress());
                     finish(ctx);
                 }
         );

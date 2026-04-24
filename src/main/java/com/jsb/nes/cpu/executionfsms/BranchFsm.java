@@ -15,16 +15,16 @@ public class BranchFsm extends ExecutionFsm {
                     }
                 },
                 (ctx) -> {
-                    int pc = ctx.registers.pc.get();
+                    int pc = ctx.registers.getPc().get();
                     int newPc = pc + ctx.branchOffset;
                     ctx.pageCross = (newPc >> 8) != (pc >> 8);
                     if (!ctx.pageCross) {
-                        ctx.registers.pc.set(newPc);
+                        ctx.registers.getPc().set(newPc);
                         finish(ctx);
                     }
                 },
                 (ctx) -> {
-                    ctx.registers.pc.set(ctx.registers.pc.get() + ctx.branchOffset);
+                    ctx.registers.getPc().set(ctx.registers.getPc().get() + ctx.branchOffset);
                     finish(ctx);
                 }
         );

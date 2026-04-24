@@ -1,4 +1,4 @@
-package cpu;
+package com.jsb.nes.cpu;
 
 import com.jsb.nes.cpu.StatusRegister;
 import org.junit.jupiter.api.Test;

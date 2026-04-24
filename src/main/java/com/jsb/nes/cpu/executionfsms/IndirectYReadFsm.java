@@ -11,7 +11,7 @@ public class IndirectYReadFsm extends ExecutionFsm {
                 (ctx) -> ctx.baseAddressLow = ctx.memory.read(ctx.getIndirectAddress()),
                 (ctx) -> ctx.baseAddressHigh = ctx.memory.read((ctx.getIndirectAddress() + 1) & 0xFF),
                 (ctx) -> {
-                    fsmUtil.setEffectiveAddressLowIndexed(ctx, ctx.baseAddressLow, ctx.registers.y);
+                    fsmUtil.setEffectiveAddressLowIndexed(ctx, ctx.baseAddressLow, ctx.registers.getY());
                     fsmUtil.setEffectiveAddressHigh(ctx, ctx.baseAddressHigh);
                     if (!ctx.pageCross) {
                         ctx.data = ctx.memory.read(ctx.getEffectiveAddress());

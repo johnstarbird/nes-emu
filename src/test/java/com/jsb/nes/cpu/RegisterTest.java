@@ -1,7 +1,6 @@
-package cpu;
+package com.jsb.nes.cpu;
 
-import com.jsb.nes.cpu.Register;
-import com.jsb.nes.cpu.Register8;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

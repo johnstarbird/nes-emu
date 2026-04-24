@@ -1,54 +1,48 @@
 package com.jsb.nes.cpu;
 
+import com.google.inject.Inject;
+
 public class CpuRegisters {
 
-    public final Register8 a = new Register8();
-    public final Register8 x = new Register8();
-    public final Register8 y = new Register8();
-    public final StackRegister sp = new StackRegister();
-    public final Register16 pc = new Register16();
-    public final StatusRegister status = new StatusRegister();
+    private final Register8 a;
+    private final Register8 x;
+    private final Register8 y;
+    private final StackRegister sp;
+    private final Register16 pc;
+    private final StatusRegister status;
 
-    /**
-     * Special handling for SP, so the caller doesn't have to worry about maintaining
-     * it correctly.
-     */
-    public static class StackRegister extends Register8 {
-        public static final int STACK_START = 0x100;
-        private static final int SP_INIT_VALUE = 0xFF;
-
-        public StackRegister() {
-            set(SP_INIT_VALUE);
-        }
-
-        /**
-         * Convenience method to return the actual stack pointer address, instead of
-         * just its 8-bit value
-         * @return The address the SP points to.
-         */
-        public int getAddress() {
-            return STACK_START + get();
-        }
-
-        /**
-         * Convenience method to increment the stack pointer address then return it.
-         * Used when popping a value off the stack
-         * @return The stack pointer after incrementing.
-         */
-        public int getAddressWithIncrement() {
-            increment();
-            return getAddress();
-        }
-
-        /**
-         * Convenience method to decrement the stack pointer address, but return the
-         * initial value. Used when pushing a value onto the stack
-         * @return The stack pointer before decrementing.
-         */
-        public int getAddressThenDecrement() {
-            int address = getAddress();
-            decrement();
-            return address;
-        }
+    @Inject
+    public CpuRegisters(Register8 a, Register8 x, Register8 y, StackRegister sp, Register16 pc, StatusRegister status) {
+        this.a = a;
+        this.x = x;
+        this.y = y;
+        this.sp = sp;
+        this.pc = pc;
+        this.status = status;
     }
+
+    public Register8 getA() {
+        return a;
+    }
+
+    public Register8 getX() {
+        return x;
+    }
+
+    public Register8 getY() {
+        return y;
+    }
+
+    public StackRegister getSp() {
+        return sp;
+    }
+
+    public Register16 getPc() {
+        return pc;
+    }
+
+    public StatusRegister getStatus() {
+        return status;
+    }
+
 }

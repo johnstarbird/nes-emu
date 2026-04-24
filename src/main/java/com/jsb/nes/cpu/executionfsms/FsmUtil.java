@@ -20,8 +20,8 @@ public class FsmUtil {
      * @return Value at the address of the PC.
      */
     int pcNextByte(ExecutionContext context) {
-        int value = context.memory.read(context.registers.pc.get()) & 0xFF;
-        context.registers.pc.increment();
+        int value = context.memory.read(context.registers.getPc().get()) & 0xFF;
+        context.registers.getPc().increment();
         return value;
     }
 
@@ -77,7 +77,7 @@ public class FsmUtil {
      * @param value Value to push onto stack
      */
     void pushToStack(ExecutionContext context, int value) {
-        context.memory.write(context.registers.sp.getAddressThenDecrement(), (byte) value);
+        context.memory.write(context.registers.getSp().getAddressThenDecrement(), (byte) value);
     }
 
     /**
@@ -87,7 +87,7 @@ public class FsmUtil {
      * @return The value from the stack
      */
     int pullFromStack(ExecutionContext context) {
-        return context.memory.read(context.registers.sp.getAddressWithIncrement()) & 0xFF;
+        return context.memory.read(context.registers.getSp().getAddressWithIncrement()) & 0xFF;
     }
 
 }

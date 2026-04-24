@@ -9,7 +9,10 @@ public class AbsoluteStoreFsm extends ExecutionFsm {
         this.steps = List.of(
                 (ctx) -> ctx.effectiveAddressLow = fsmUtil.pcNextByte(ctx),
                 (ctx) -> ctx.effectiveAddressHigh = fsmUtil.pcNextByte(ctx),
-                this::opcodeAction,     // Performs actual write
+                (ctx) -> {
+                    opcodeAction(ctx);
+                    ctx.memory.write(ctx.getEffectiveAddress(), (byte) ctx.data);
+                },
                 this::finish
         );
     }

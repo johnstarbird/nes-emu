@@ -12,7 +12,7 @@ public class JumpIndirectFsm extends ExecutionFsm {
                 (ctx) -> ctx.effectiveAddressLow = ctx.memory.read(ctx.getBaseAddress()),
                 (ctx) -> ctx.effectiveAddressHigh = ctx.memory.read(ctx.getBaseAddress() + 1),
                 (ctx) -> {
-                    ctx.registers.pc.set(ctx.getEffectiveAddress());
+                    ctx.registers.getPc().set(ctx.getEffectiveAddress());
                     finish(ctx);
                 }
         );
