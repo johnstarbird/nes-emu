@@ -6,14 +6,6 @@ import com.jsb.nes.cpu.Register;
 public class FsmUtil {
 
     /**
-     * Idle for a cycle.
-     * @param context Execution context
-     */
-    void nop(ExecutionContext context) {
-
-    }
-
-    /**
      * Retrieve the next byte that the PC is currently pointing to,
      * then bump the PC.
      * @param context Execution context
@@ -36,7 +28,7 @@ public class FsmUtil {
     void setBaseAddressLowIndexed(ExecutionContext context, int addrLow, Register index) {
         int indexedAddress = addrLow + index.get();
         context.pageCross = indexedAddress > 0xFF;
-        context.baseAddressLow = indexedAddress & 0xFF;
+        context.setBaseAddressLow(indexedAddress & 0xFF);
     }
 
     /**
@@ -45,7 +37,7 @@ public class FsmUtil {
      * @param addrHigh High byte of the base address
      */
     void setBaseAddressHigh(ExecutionContext context, int addrHigh) {
-        context.baseAddressHigh = addrHigh + (context.pageCross ? 1 : 0);
+        context.setBaseAddressHigh(addrHigh + (context.pageCross ? 1 : 0));
     }
 
     /**
@@ -59,7 +51,7 @@ public class FsmUtil {
     void setEffectiveAddressLowIndexed(ExecutionContext context, int addrLow, Register index) {
         int indexedAddress = addrLow + index.get();
         context.pageCross = indexedAddress > 0xFF;
-        context.effectiveAddressLow = indexedAddress & 0xFF;
+        context.setEffectiveAddressLow(indexedAddress & 0xFF);
     }
 
     /**
@@ -68,7 +60,7 @@ public class FsmUtil {
      * @param addrHigh High byte of the effective address
      */
     void setEffectiveAddressHigh(ExecutionContext context, int addrHigh) {
-        context.effectiveAddressHigh = addrHigh + (context.pageCross ? 1 : 0);
+        context.setEffectiveAddressHigh(addrHigh + (context.pageCross ? 1 : 0));
     }
 
     /**

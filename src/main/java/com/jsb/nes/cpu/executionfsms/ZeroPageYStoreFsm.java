@@ -8,8 +8,11 @@ public class ZeroPageYStoreFsm extends ExecutionFsm {
     public ZeroPageYStoreFsm() {
         this.steps = List.of(
                 (ctx) -> fsmUtil.setEffectiveAddressLowIndexed(ctx, fsmUtil.pcNextByte(ctx), ctx.registers.getY()),
-                fsmUtil::nop,   // Read zero-page address without indexing, then drop the data
-                this::opcodeAction,     // Performs actual write
+                (ctx) -> { },   // Read zero-page address without indexing, then drop the data
+                (ctx) -> {
+                    opcodeAction(ctx);
+                    ctx.memory.write(ctx.getEffectiveAddress(), ctx.getDataAsByte());
+                },
                 this::finish
         );
     }

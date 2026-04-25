@@ -31,8 +31,8 @@ public class InterruptFsm extends ExecutionFsm {
                     }
                     fsmUtil.pushToStack(ctx, status);
                 },
-                (ctx) -> ctx.effectiveAddressLow = ctx.memory.read(ctx.currentInterrupt.getVector()),
-                (ctx) -> ctx.effectiveAddressHigh = ctx.memory.read(ctx.currentInterrupt.getVector() + 1),
+                (ctx) -> ctx.setEffectiveAddressLow(ctx.memory.read(ctx.currentInterrupt.getVector())),
+                (ctx) -> ctx.setEffectiveAddressHigh(ctx.memory.read(ctx.currentInterrupt.getVector() + 1)),
                 (ctx) -> {
                     ctx.registers.getPc().set(ctx.getEffectiveAddress());
                     finish(ctx);

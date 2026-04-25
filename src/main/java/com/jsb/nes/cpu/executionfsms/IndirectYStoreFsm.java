@@ -7,14 +7,17 @@ import java.util.List;
 public class IndirectYStoreFsm extends ExecutionFsm {
     public IndirectYStoreFsm() {
         this.steps = List.of(
-                (ctx) -> ctx.indirectAddressLow = fsmUtil.pcNextByte(ctx),
-                (ctx) -> ctx.baseAddressLow = ctx.memory.read(ctx.getIndirectAddress()),
-                (ctx) -> ctx.baseAddressHigh = ctx.memory.read((ctx.getIndirectAddress() + 1) & 0xFF),
+                (ctx) -> ctx.setIndirectAddressLow(fsmUtil.pcNextByte(ctx)),
+                (ctx) -> ctx.setBaseAddressLow(ctx.memory.read(ctx.getIndirectAddress())),
+                (ctx) -> ctx.setBaseAddressHigh(ctx.memory.read((ctx.getIndirectAddress() + 1) & 0xFF)),
                 (ctx) -> {
-                    fsmUtil.setEffectiveAddressLowIndexed(ctx, ctx.baseAddressLow, ctx.registers.getY());
-                    fsmUtil.setEffectiveAddressHigh(ctx, ctx.baseAddressHigh);
+                    fsmUtil.setEffectiveAddressLowIndexed(ctx, ctx.getBaseAddressLow(), ctx.registers.getY());
+                    fsmUtil.setEffectiveAddressHigh(ctx, ctx.getBaseAddressHigh());
                 },
-                this::opcodeAction,     // Performs actual write
+                (ctx) -> {
+                    opcodeAction(ctx);
+                    ctx.memory.write(ctx.getEffectiveAddress(), ctx.getDataAsByte());
+                },
                 this::finish
         );
     }

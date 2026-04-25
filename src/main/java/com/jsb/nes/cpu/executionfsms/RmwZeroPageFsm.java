@@ -7,12 +7,11 @@ import java.util.List;
 public class RmwZeroPageFsm extends ExecutionFsm {
     public RmwZeroPageFsm() {
         this.steps = List.of(
-                (ctx) -> ctx.effectiveAddressLow = fsmUtil.pcNextByte(ctx),
-                (ctx) -> ctx.data = ctx.memory.read(ctx.getEffectiveAddress()),
+                (ctx) -> ctx.setEffectiveAddressLow(fsmUtil.pcNextByte(ctx)),
+                (ctx) -> ctx.setData(ctx.memory.read(ctx.getEffectiveAddress())),
                 this::opcodeAction,
-                (ctx) -> ctx.memory.write(ctx.getEffectiveAddress(), (byte) ctx.data),
+                (ctx) -> ctx.memory.write(ctx.getEffectiveAddress(), ctx.getDataAsByte()),
                 this::finish
-
         );
     }
 }

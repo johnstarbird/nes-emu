@@ -28,7 +28,7 @@ public class ImmediateFsmTest extends BaseFsmTest {
 
         // Assert
         assertEquals(2, cycleCount);
-        assertEquals(0x66, context.data);
+        assertEquals(0x66, context.getData());
         verify(action).accept(any(ExecutionContext.class));
     }
 }

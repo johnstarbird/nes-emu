@@ -37,6 +37,6 @@ public class IndirectXReadFsmTest extends BaseFsmTest {
         verify(memory).read(0x42);
         verify(memory).read(0x6288);
         verify(action).accept(any(ExecutionContext.class));
-        assertEquals(0xDD, context.data);
+        assertEquals(0xDD, context.getData());
     }
 }

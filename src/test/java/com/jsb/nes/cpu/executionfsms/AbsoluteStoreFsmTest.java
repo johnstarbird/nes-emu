@@ -23,7 +23,7 @@ public class AbsoluteStoreFsmTest extends BaseFsmTest {
         // Arrange
         when(fsmUtil.pcNextByte(any(ExecutionContext.class))).thenReturn(0x70, 0x02);
         doAnswer(invocation -> {
-            context.data = 28;
+            context.setData(28);
             return null;
         }).when(action).accept(any(ExecutionContext.class));
 

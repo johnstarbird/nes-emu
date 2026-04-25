@@ -7,18 +7,18 @@ import java.util.List;
 public class IndirectYReadFsm extends ExecutionFsm {
     public IndirectYReadFsm() {
         this.steps = List.of(
-                (ctx) -> ctx.indirectAddressLow = fsmUtil.pcNextByte(ctx),
-                (ctx) -> ctx.baseAddressLow = ctx.memory.read(ctx.getIndirectAddress()),
-                (ctx) -> ctx.baseAddressHigh = ctx.memory.read((ctx.getIndirectAddress() + 1) & 0xFF),
+                (ctx) -> ctx.setIndirectAddressLow(fsmUtil.pcNextByte(ctx)),
+                (ctx) -> ctx.setBaseAddressLow(ctx.memory.read(ctx.getIndirectAddress())),
+                (ctx) -> ctx.setBaseAddressHigh(ctx.memory.read(ctx.getIndirectAddress() + 1)),
                 (ctx) -> {
-                    fsmUtil.setEffectiveAddressLowIndexed(ctx, ctx.baseAddressLow, ctx.registers.getY());
-                    fsmUtil.setEffectiveAddressHigh(ctx, ctx.baseAddressHigh);
+                    fsmUtil.setEffectiveAddressLowIndexed(ctx, ctx.getBaseAddressLow(), ctx.registers.getY());
+                    fsmUtil.setEffectiveAddressHigh(ctx, ctx.getBaseAddressHigh());
                     if (!ctx.pageCross) {
-                        ctx.data = ctx.memory.read(ctx.getEffectiveAddress());
+                        ctx.setData(ctx.memory.read(ctx.getEffectiveAddress()));
                         this.counter++;     // Skip the next cycle
                     }
                 },
-                (ctx) -> ctx.data = ctx.memory.read(ctx.getEffectiveAddress()),
+                (ctx) -> ctx.setData(ctx.memory.read(ctx.getEffectiveAddress())),
                 this::opcodeActionAndFinish
         );
     }

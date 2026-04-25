@@ -7,9 +7,9 @@ import java.util.List;
 public class AbsoluteReadFsm extends ExecutionFsm {
     public AbsoluteReadFsm() {
         this.steps = List.of(
-                (ctx) -> ctx.effectiveAddressLow = fsmUtil.pcNextByte(ctx),
-                (ctx) -> ctx.effectiveAddressHigh = fsmUtil.pcNextByte(ctx),
-                (ctx) -> ctx.data = ctx.memory.read(ctx.getEffectiveAddress()),
+                (ctx) -> ctx.setEffectiveAddressLow(fsmUtil.pcNextByte(ctx)),
+                (ctx) -> ctx.setEffectiveAddressHigh(fsmUtil.pcNextByte(ctx)),
+                (ctx) -> ctx.setData(ctx.memory.read(ctx.getEffectiveAddress())),
                 this::opcodeActionAndFinish
         );
     }

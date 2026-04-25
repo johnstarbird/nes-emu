@@ -12,7 +12,7 @@ public class AbsoluteYStoreFsm extends ExecutionFsm {
                 (ctx) -> {},   // Reads and discards actual data
                 (ctx) -> {
                     opcodeAction(ctx);
-                    ctx.memory.write(ctx.getEffectiveAddress(), (byte) ctx.data);
+                    ctx.memory.write(ctx.getEffectiveAddress(), ctx.getDataAsByte());
                 },
                 this::finish
         );

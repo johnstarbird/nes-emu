@@ -7,8 +7,8 @@ import java.util.List;
 public class ZeroPageReadFsm extends ExecutionFsm {
     public ZeroPageReadFsm() {
         this.steps = List.of(
-                (ctx) -> ctx.effectiveAddressLow = fsmUtil.pcNextByte(ctx),
-                (ctx) -> ctx.data = ctx.memory.read(ctx.getEffectiveAddress()),
+                (ctx) -> ctx.setEffectiveAddressLow(fsmUtil.pcNextByte(ctx)),
+                (ctx) -> ctx.setData(ctx.memory.read(ctx.getEffectiveAddress())),
                 this::opcodeActionAndFinish
         );
     }

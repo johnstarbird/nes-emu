@@ -30,16 +30,16 @@ public class AbsoluteXStoreFsmTest extends BaseFsmTest {
         doAnswer(invocation -> {
             int addrLow = invocation.getArgument(1);
             assertSame(regX, invocation.getArgument(2, Register.class));
-            context.effectiveAddressLow = addrLow + 0x30;
+            context.setEffectiveAddressLow(addrLow + 0x30);
             return null;
         }).when(fsmUtil).setEffectiveAddressLowIndexed(any(ExecutionContext.class), anyInt(), any(Register.class));
         doAnswer(invocation -> {
-            context.effectiveAddressHigh = invocation.getArgument(1);
+            context.setEffectiveAddressHigh(invocation.getArgument(1));
             return null;
         }).when(fsmUtil).setEffectiveAddressHigh(any(ExecutionContext.class), anyInt());
 
         doAnswer(invocation -> {
-            context.data = 35;
+            context.setData(35);
             return null;
         }).when(action).accept(any(ExecutionContext.class));
 
@@ -50,7 +50,7 @@ public class AbsoluteXStoreFsmTest extends BaseFsmTest {
         assertEquals(5, cycleCount);
         verify(memory).write(0x0372, (byte) 35);
         verify(action).accept(any(ExecutionContext.class));
-        assertEquals(35, context.data);
+        assertEquals(35, context.getData());
     }
 
     @Test
@@ -62,18 +62,18 @@ public class AbsoluteXStoreFsmTest extends BaseFsmTest {
         doAnswer(invocation -> {
             int addrLow = invocation.getArgument(1);
             assertSame(regX, invocation.getArgument(2, Register.class));
-            context.effectiveAddressLow = (addrLow + 0xF0) & 0xFF;
+            context.setEffectiveAddressLow((addrLow + 0xF0) & 0xFF);
             context.pageCross = true;
             return null;
         }).when(fsmUtil).setEffectiveAddressLowIndexed(any(ExecutionContext.class), anyInt(), any(Register.class));
         doAnswer(invocation -> {
             int addrHigh = invocation.getArgument(1);
-            context.effectiveAddressHigh = addrHigh + 1;
+            context.setEffectiveAddressHigh(addrHigh + 1);
             return null;
         }).when(fsmUtil).setEffectiveAddressHigh(any(ExecutionContext.class), anyInt());
 
         doAnswer(invocation -> {
-            context.data = 35;
+            context.setData(35);
             return null;
         }).when(action).accept(any(ExecutionContext.class));
 
@@ -84,6 +84,6 @@ public class AbsoluteXStoreFsmTest extends BaseFsmTest {
         assertEquals(5, cycleCount);
         verify(memory).write(0x0432, (byte) 35);
         verify(action).accept(any(ExecutionContext.class));
-        assertEquals(35, context.data);
+        assertEquals(35, context.getData());
     }
 }

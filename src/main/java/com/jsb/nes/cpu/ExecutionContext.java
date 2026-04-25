@@ -10,13 +10,13 @@ public class ExecutionContext {
 
     public Consumer<ExecutionContext> action;   // Do the opcode logic
 
-    public int indirectAddressLow;      // Occasionally used pointer to the base address, low byte
-    public int indirectAddressHigh;     // ...high byte
-    public int baseAddressLow;          // Address containing a pointer to the effective address, low byte
-    public int baseAddressHigh;         // ...high byte
-    public int effectiveAddressLow;     // Actual address to read/write the data, low byte
-    public int effectiveAddressHigh;    // ...high byte
-    public int data;                    // Internal data register
+    private int indirectAddressLow;      // Occasionally used pointer to the base address, low byte
+    private int indirectAddressHigh;     // ...high byte
+    private int baseAddressLow;          // Address containing a pointer to the effective address, low byte
+    private int baseAddressHigh;         // ...high byte
+    private int effectiveAddressLow;     // Actual address to read/write the data, low byte
+    private int effectiveAddressHigh;    // ...high byte
+    private int data;                    // Internal data register
     public boolean pageCross;           // A page boundary was crossed while computing the effective address
 
     public boolean branchTaken;         // Set by instruction logic to indicate that the branch should be taken
@@ -63,30 +63,90 @@ public class ExecutionContext {
         pageCross = false;
     }
 
-    /*
-     * Getters and setters.  We store the data as ints for sign safety, but they are often
-     * accessed differently.  Getters and setters are required to ensure that the types
-     * are as expected and there's no overflow.
-     */
-
     /**
      * Convenience method for getting the full indirect address
      */
     public int getIndirectAddress() {
-        return (byteUtil.toUInt(indirectAddressHigh) << 8) | byteUtil.toUInt(indirectAddressLow);
+        return (indirectAddressHigh << 8) | indirectAddressLow;
     }
 
     /**
      * Convenience method for getting the full base address
      */
     public int getBaseAddress() {
-        return (byteUtil.toUInt(baseAddressHigh) << 8) | byteUtil.toUInt(baseAddressLow);
+        return (baseAddressHigh << 8) | baseAddressLow;
     }
 
     /**
      * Convenience method for getting the full effective address
      */
     public int getEffectiveAddress() {
-        return (byteUtil.toUInt(effectiveAddressHigh) << 8) | byteUtil.toUInt(effectiveAddressLow);
+        return (effectiveAddressHigh << 8) | effectiveAddressLow;
+    }
+
+    /*
+     * Getters and setters.  We store the data as ints for sign safety, but they are often
+     * accessed as signed or unsigned bytes.  Getters and setters are required to ensure
+     * that the types are as expected and there's no overflow.
+     */
+
+    public int getIndirectAddressLow() {
+        return indirectAddressLow;
+    }
+
+    public void setIndirectAddressLow(int indirectAddressLow) {
+        this.indirectAddressLow = byteUtil.toUInt(indirectAddressLow);
+    }
+
+    public int getIndirectAddressHigh() {
+        return indirectAddressHigh;
+    }
+
+    public void setIndirectAddressHigh(int indirectAddressHigh) {
+        this.indirectAddressHigh = byteUtil.toUInt(indirectAddressHigh);
+    }
+
+    public int getBaseAddressLow() {
+        return baseAddressLow;
+    }
+
+    public void setBaseAddressLow(int baseAddressLow) {
+        this.baseAddressLow = byteUtil.toUInt(baseAddressLow);
+    }
+
+    public int getBaseAddressHigh() {
+        return baseAddressHigh;
+    }
+
+    public void setBaseAddressHigh(int baseAddressHigh) {
+        this.baseAddressHigh = byteUtil.toUInt(baseAddressHigh);
+    }
+
+    public int getEffectiveAddressLow() {
+        return effectiveAddressLow;
+    }
+
+    public void setEffectiveAddressLow(int effectiveAddressLow) {
+        this.effectiveAddressLow = byteUtil.toUInt(effectiveAddressLow);
+    }
+
+    public int getEffectiveAddressHigh() {
+        return effectiveAddressHigh;
+    }
+
+    public void setEffectiveAddressHigh(int effectiveAddressHigh) {
+        this.effectiveAddressHigh = byteUtil.toUInt(effectiveAddressHigh);
+    }
+
+    public int getData() {
+        return data;
+    }
+
+    public byte getDataAsByte() {
+        return (byte) data;
+    }
+
+    public void setData(int data) {
+        this.data = byteUtil.toUInt(data);
     }
 }

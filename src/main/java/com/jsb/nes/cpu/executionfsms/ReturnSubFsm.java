@@ -7,11 +7,11 @@ import java.util.List;
 public class ReturnSubFsm extends ExecutionFsm {
     public ReturnSubFsm() {
         this.steps = List.of(
-                fsmUtil::nop,   // Next PC byte, discarded
-                fsmUtil::nop,   // Stack pointer data, discarded
-                (ctx) -> ctx.effectiveAddressLow = fsmUtil.pullFromStack(ctx),
-                (ctx) -> ctx.effectiveAddressHigh = fsmUtil.pullFromStack(ctx),
-                fsmUtil::nop,   // Stack pointer data, discarded
+                (ctx) -> { },   // Next PC byte, discarded
+                (ctx) -> { },   // Stack pointer data, discarded
+                (ctx) -> ctx.setEffectiveAddressLow(fsmUtil.pullFromStack(ctx)),
+                (ctx) -> ctx.setEffectiveAddressHigh(fsmUtil.pullFromStack(ctx)),
+                (ctx) -> { },   // Stack pointer data, discarded
                 (ctx) -> {
                     ctx.registers.getPc().set(ctx.getEffectiveAddress());
                     finish(ctx);

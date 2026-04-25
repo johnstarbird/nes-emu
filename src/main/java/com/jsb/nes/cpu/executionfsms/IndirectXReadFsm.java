@@ -7,11 +7,11 @@ import java.util.List;
 public class IndirectXReadFsm extends ExecutionFsm {
     public IndirectXReadFsm() {
         this.steps = List.of(
-                (ctx) -> ctx.baseAddressLow = (fsmUtil.pcNextByte(ctx) + ctx.registers.getX().get()) & 0xFF,
+                (ctx) -> ctx.setBaseAddressLow((fsmUtil.pcNextByte(ctx) + ctx.registers.getX().get()) & 0xFF),
                 (ctx) -> { },   // Read zero-page address without indexing, then drop the data
-                (ctx) -> ctx.effectiveAddressLow = ctx.memory.read(ctx.baseAddressLow),
-                (ctx) -> ctx.effectiveAddressHigh = ctx.memory.read((ctx.baseAddressLow + 1) & 0xFF),
-                (ctx) -> ctx.data = ctx.memory.read(ctx.getEffectiveAddress()),
+                (ctx) -> ctx.setEffectiveAddressLow(ctx.memory.read(ctx.getBaseAddressLow())),
+                (ctx) -> ctx.setEffectiveAddressHigh(ctx.memory.read((ctx.getBaseAddressLow() + 1) & 0xFF)),
+                (ctx) -> ctx.setData(ctx.memory.read(ctx.getEffectiveAddress())),
                 this::opcodeActionAndFinish
         );
     }

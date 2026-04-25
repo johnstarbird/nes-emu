@@ -30,6 +30,6 @@ public class AbsoluteReadFsmTest extends  BaseFsmTest{
         assertEquals(4, cycleCount);
         verify(memory).read(0x0322);
         verify(action).accept(any(ExecutionContext.class));
-        assertEquals(25, context.data);
+        assertEquals(25, context.getData());
     }
 }

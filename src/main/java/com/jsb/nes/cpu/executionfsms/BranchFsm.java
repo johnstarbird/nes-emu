@@ -17,7 +17,7 @@ public class BranchFsm extends ExecutionFsm {
                 (ctx) -> {
                     int pc = ctx.registers.getPc().get();
                     int newPc = pc + ctx.branchOffset;
-                    ctx.pageCross = (newPc >> 8) != (pc >> 8);
+                    ctx.pageCross = (newPc >> 8) != (pc >> 8);  // Different in high byte
                     if (!ctx.pageCross) {
                         ctx.registers.getPc().set(newPc);
                         finish(ctx);

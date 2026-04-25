@@ -9,7 +9,7 @@ public class PushFsm extends ExecutionFsm {
     public PushFsm() {
         this.steps = List.of(
                 this::opcodeAction,
-                (ctx) -> fsmUtil.pushToStack(ctx, ctx.data),
+                (ctx) -> fsmUtil.pushToStack(ctx, ctx.getData()),
                 this::finish
         );
     }

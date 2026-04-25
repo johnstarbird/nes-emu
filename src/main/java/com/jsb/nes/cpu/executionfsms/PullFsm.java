@@ -7,9 +7,9 @@ import java.util.List;
 public class PullFsm extends ExecutionFsm {
     public PullFsm() {
         this.steps = List.of(
-                fsmUtil::nop,   // Next opcode, discarded
-                fsmUtil::nop,   // Data at SP, discarded
-                (ctx) -> ctx.data = fsmUtil.pullFromStack(ctx),
+                (ctx) -> { },   // Next opcode, discarded
+                (ctx) -> { },   // Data at SP, discarded
+                (ctx) -> ctx.setData(fsmUtil.pullFromStack(ctx)),
                 this::opcodeActionAndFinish
         );
     }

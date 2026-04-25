@@ -14,8 +14,6 @@ import org.mockito.Mock;
 
 import java.util.function.Consumer;
 
-import static org.mockito.Mockito.when;
-
 public class BaseFsmTest {
 
     protected static final int MAX_CYCLE_COUNT = 10;    // To prevent runaways

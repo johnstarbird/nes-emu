@@ -7,13 +7,13 @@ import java.util.List;
 public class InterruptReturnFsm extends ExecutionFsm {
     public InterruptReturnFsm() {
         this.steps = List.of(
-                fsmUtil::nop,   // Read next PC value, then drop it
-                fsmUtil::nop,   // Read SP, then drop it
+                (ctx) -> { },   // Read next PC value, then drop it
+                (ctx) -> { },   // Read SP, then drop it
                 (ctx) -> ctx.registers.getStatus().set(fsmUtil.pullFromStack(ctx)),
-                (ctx) -> ctx.effectiveAddressLow = fsmUtil.pullFromStack(ctx),
-                (ctx) -> ctx.effectiveAddressHigh = fsmUtil.pullFromStack(ctx),
+                (ctx) -> ctx.setEffectiveAddressLow(fsmUtil.pullFromStack(ctx)),
+                (ctx) -> ctx.setEffectiveAddressHigh(fsmUtil.pullFromStack(ctx)),
                 (ctx) -> {
-                    ctx.registers.getPc().set(ctx.effectiveAddressHigh << 8 | ctx.effectiveAddressLow);
+                    ctx.registers.getPc().set(ctx.getEffectiveAddressHigh() << 8 | ctx.getEffectiveAddressLow());
                     finish(ctx);
                 }
         );

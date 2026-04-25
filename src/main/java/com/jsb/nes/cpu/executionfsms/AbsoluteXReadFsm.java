@@ -11,11 +11,11 @@ public class AbsoluteXReadFsm extends ExecutionFsm {
                 (ctx) -> fsmUtil.setEffectiveAddressHigh(ctx, fsmUtil.pcNextByte(ctx)),
                 (ctx) -> {
                     if (!ctx.pageCross) {
-                        ctx.data = ctx.memory.read(ctx.getEffectiveAddress());
+                        ctx.setData(ctx.memory.read(ctx.getEffectiveAddress()));
                         this.counter++;     // Skip the next cycle
                     }
                 },
-                (ctx) -> ctx.data = ctx.memory.read(ctx.getEffectiveAddress()),
+                (ctx) -> ctx.setData(ctx.memory.read(ctx.getEffectiveAddress())),
                 this::opcodeActionAndFinish
         );
     }

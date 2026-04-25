@@ -7,7 +7,7 @@ import java.util.List;
 public class ImmediateFsm extends ExecutionFsm {
     public ImmediateFsm() {
         this.steps = List.of(
-                (ctx) -> ctx.data = fsmUtil.pcNextByte(ctx),
+                (ctx) -> ctx.setData(fsmUtil.pcNextByte(ctx)),
                 this::opcodeActionAndFinish
         );
     }
