@@ -39,4 +39,27 @@ public class IndirectXReadFsmTest extends BaseFsmTest {
         verify(action).accept(any(ExecutionContext.class));
         assertEquals(0xDD, context.getData());
     }
+
+    @Test
+    public void testOverflowZeroPage() {
+        // Arrange
+        when(fsmUtil.pcNextByte(any(ExecutionContext.class))).thenReturn(0x2F);
+        when(registers.getX()).thenReturn(regX);
+        when(regX.get()).thenReturn(0xD0);
+        when(memory.read(0x00FF)).thenReturn((byte) 0x75);
+        when(memory.read(0x0000)).thenReturn((byte) 0x67);
+        when(memory.read(0x6775)).thenReturn((byte) 0x3A);
+
+        // Act
+        int cycleCount = runCycles(classUnderTest, context);
+
+        // Assert
+        assertEquals(6, cycleCount);
+        verify(regX).get();
+        verify(memory).read(0xFF);
+        verify(memory).read(0x00);
+        verify(memory).read(0x6775);
+        verify(action).accept(any(ExecutionContext.class));
+        assertEquals(0x3A, context.getData());
+    }
 }

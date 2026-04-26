@@ -9,7 +9,7 @@ public class IndirectYReadFsm extends ExecutionFsm {
         this.steps = List.of(
                 (ctx) -> ctx.setIndirectAddressLow(fsmUtil.pcNextByte(ctx)),
                 (ctx) -> ctx.setBaseAddressLow(ctx.memory.read(ctx.getIndirectAddress())),
-                (ctx) -> ctx.setBaseAddressHigh(ctx.memory.read(ctx.getIndirectAddress() + 1)),
+                (ctx) -> ctx.setBaseAddressHigh(ctx.memory.read((ctx.getIndirectAddress() + 1) & 0xFF)),
                 (ctx) -> {
                     fsmUtil.setEffectiveAddressLowIndexed(ctx, ctx.getBaseAddressLow(), ctx.registers.getY());
                     fsmUtil.setEffectiveAddressHigh(ctx, ctx.getBaseAddressHigh());

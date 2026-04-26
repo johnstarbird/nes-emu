@@ -37,7 +37,9 @@ public class StatusRegister {
      * @param value Value of the flags register.
      */
     public void set(int value) {
-        this.value = value;
+        // Clear the B flag because it doesn't actually exist in the status register.
+        // It will always be read as false.
+        this.value = value & ~FLAG_B;
     }
 
     /**

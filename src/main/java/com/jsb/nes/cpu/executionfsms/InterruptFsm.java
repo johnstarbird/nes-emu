@@ -9,14 +9,7 @@ import java.util.List;
 public class InterruptFsm extends ExecutionFsm {
     public InterruptFsm() {
         this.steps = List.of(
-                (ctx) -> {
-                    // If we're executing a BRK, we want to save the PC as pointing to the following
-                    // instruction so that it doesn't execute BRK again when it returns.  For all other
-                    // interrupts, the PC is pointing to the interrupted instruction, so keep it there.
-                    if (ctx.currentInterrupt == Interrupt.BRK) {
-                        ctx.registers.getPc().increment();
-                    }
-                },
+                (ctx) -> { },   // Read PC + 1 and discard result
                 (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.getPc().get() >> 8)),     // High byte
                 (ctx) -> fsmUtil.pushToStack(ctx, (ctx.registers.getPc().get() & 0xFF)),   // Low byte
                 (ctx) -> {
