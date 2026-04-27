@@ -6,6 +6,7 @@ import com.jsb.nes.cpu.executionfsms.AbsoluteXReadFsm;
 import com.jsb.nes.cpu.executionfsms.AbsoluteXStoreFsm;
 import com.jsb.nes.cpu.executionfsms.AbsoluteYReadFsm;
 import com.jsb.nes.cpu.executionfsms.AbsoluteYStoreFsm;
+import com.jsb.nes.cpu.executionfsms.AccumulatorFsm;
 import com.jsb.nes.cpu.executionfsms.BranchFsm;
 import com.jsb.nes.cpu.executionfsms.ImmediateFsm;
 import com.jsb.nes.cpu.executionfsms.IndirectXReadFsm;
@@ -42,6 +43,13 @@ public enum ExecutionType {
      * the internal state of the CPU
      */
     SINGLE_BYTE(new SingleByteFsm()),
+
+    /**
+     * Technically, the same as the single byte instruction.  However, instead of
+     * just affecting the internal state (e.g. a status flag), they perform an
+     * action that writes to the accumulator which would otherwise write to memory.
+     */
+    ACCUMULATOR(new AccumulatorFsm()),
 
     /**
      * Immediate addressing instruction.  Data is in the byte following the opcode.
