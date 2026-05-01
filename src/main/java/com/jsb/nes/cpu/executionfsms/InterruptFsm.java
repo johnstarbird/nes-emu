@@ -2,11 +2,11 @@ package com.jsb.nes.cpu.executionfsms;
 
 import com.jsb.nes.cpu.ExecutionFsm;
 import com.jsb.nes.cpu.Interrupt;
-import com.jsb.nes.cpu.StatusRegister;
+import com.jsb.nes.cpu.register.StatusRegister;
 
 import java.util.List;
 
-import static com.jsb.nes.cpu.StatusRegister.FLAG_1;
+import static com.jsb.nes.cpu.register.StatusRegister.FLAG_1;
 
 public class InterruptFsm extends ExecutionFsm {
     public InterruptFsm() {

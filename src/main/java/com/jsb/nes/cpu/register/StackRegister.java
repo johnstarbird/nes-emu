@@ -1,4 +1,4 @@
-package com.jsb.nes.cpu;
+package com.jsb.nes.cpu.register;
 
 /**
  * Special handling for SP, so the caller doesn't have to worry about maintaining

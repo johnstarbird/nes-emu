@@ -4,8 +4,8 @@ import com.jsb.nes.cpu.ExecutionFsm;
 
 import java.util.List;
 
-import static com.jsb.nes.cpu.StatusRegister.FLAG_1;
-import static com.jsb.nes.cpu.StatusRegister.FLAG_B;
+import static com.jsb.nes.cpu.register.StatusRegister.FLAG_1;
+import static com.jsb.nes.cpu.register.StatusRegister.FLAG_B;
 
 public class InterruptReturnFsm extends ExecutionFsm {
     public InterruptReturnFsm() {

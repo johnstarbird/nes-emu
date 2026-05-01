@@ -1,6 +1,10 @@
 package com.jsb.nes.cpu;
 
 import com.google.inject.Inject;
+import com.jsb.nes.cpu.register.Register16;
+import com.jsb.nes.cpu.register.Register8;
+import com.jsb.nes.cpu.register.StackRegister;
+import com.jsb.nes.cpu.register.StatusRegister;
 
 public class CpuRegisters {
 

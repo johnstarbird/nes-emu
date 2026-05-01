@@ -1,5 +1,6 @@
 package com.jsb.nes.cpu;
 
+import com.jsb.nes.cpu.register.StatusRegister;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

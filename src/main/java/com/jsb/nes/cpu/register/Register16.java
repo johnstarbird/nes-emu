@@ -1,4 +1,4 @@
-package com.jsb.nes.cpu;
+package com.jsb.nes.cpu.register;
 
 /**
  * 16-bit register

@@ -1,7 +1,7 @@
 package com.jsb.nes.cpu.executionfsms;
 
 import com.jsb.nes.cpu.ExecutionContext;
-import com.jsb.nes.cpu.Register;
+import com.jsb.nes.cpu.register.Register;
 
 public class FsmUtil {
 

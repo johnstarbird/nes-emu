@@ -1,8 +1,8 @@
 package com.jsb.nes.cpu.instructions;
 
 import com.jsb.nes.cpu.ExecutionContext;
-import com.jsb.nes.cpu.Register;
-import com.jsb.nes.cpu.StatusRegister;
+import com.jsb.nes.cpu.register.Register;
+import com.jsb.nes.cpu.register.StatusRegister;
 
 /**
  * I've grouped the instructions more or less by function to keep the files manageable.
