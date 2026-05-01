@@ -16,7 +16,8 @@ import static org.mockito.Mockito.when;
 /**
  * Test:
  *  - Logical instructions:  AND, BIT, EOR, ORA
- *  - Bit shifts: LSR, ROL, ROR
+ *  - Bit shifts: ASL, LSR, ROL, ROR
+ *  TODO: Implement ASL tests.  I missed that the first time around
  */
 @ExtendWith(MockitoExtension.class)
 public class LogicalInstructionTest extends BaseCpuTest {
