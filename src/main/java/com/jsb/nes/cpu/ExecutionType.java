@@ -141,8 +141,8 @@ public enum ExecutionType {
      * an absolute two-byte address.  It pushes the PC to the stack then jumps to the
      * effective address.  RTS pops the address off the stack and loads it into the PC.
      */
-    JSR(new JumpSubFsm()),
-    RTS(new ReturnSubFsm()),
+    JMP_SUBROUTINE(new JumpSubFsm()),
+    RETURN_SUBROUTINE(new ReturnSubFsm()),
 
     /**
      * JMP is the only opcode that uses these execution types.  The indirect form uses the

@@ -20,7 +20,7 @@ public class StatusRegister {
     public static final int FLAG_NEGATIVE = 0b1000_0000;
     public static final int FLAG_MASK = 0b1111_1111;
 
-    private int value = FLAG_1;     // Since it's always set anyway
+    private int value = 0;
 
     /**
      * Get the value of the flags register.  Only used for pushing onto the stack
@@ -43,17 +43,15 @@ public class StatusRegister {
     }
 
     /**
-     * Set the carry flag.
+     * Set the carry flag to the given value.
+     * @param flag Value to set the flag to.
      */
-    public void setCarry() {
-        value |= FLAG_CARRY;
-    }
-
-    /**
-     * Clear the carry flag.
-     */
-    public void clearCarry() {
-        value &= ~FLAG_CARRY & FLAG_MASK;
+    public void setCarry(boolean flag) {
+        if (flag) {
+            value |= FLAG_CARRY;
+        } else {
+            value &= ~FLAG_CARRY & FLAG_MASK;
+        }
     }
 
     /**
@@ -74,17 +72,15 @@ public class StatusRegister {
     }
 
     /**
-     * Set the zero flag.
+     * Set the zero flag to the given value.
+     * @param flag Value to set the flag to.
      */
-    public void setZero() {
-        value |= FLAG_ZERO;
-    }
-
-    /**
-     * Clear the zero flag.
-     */
-    public void clearZero() {
-        value &= ~FLAG_ZERO & FLAG_MASK;
+    public void setZero(boolean flag) {
+        if (flag) {
+            value |= FLAG_ZERO;
+        } else {
+            value &= ~FLAG_ZERO & FLAG_MASK;
+        }
     }
 
     /**
@@ -96,17 +92,15 @@ public class StatusRegister {
     }
 
     /**
-     * Set the interrupt disable flag.
+     * Set the interrupt disable flag to the given value.
+     * @param flag Value to set the flag to.
      */
-    public void setInterruptDisable() {
-        value |= FLAG_INTERRUPT_DISABLE;
-    }
-
-    /**
-     * Clear the interrupt disable flag.
-     */
-    public void clearInterruptDisable() {
-        value &= ~FLAG_INTERRUPT_DISABLE & FLAG_MASK;
+    public void setInterruptDisable(boolean flag) {
+        if (flag) {
+            value |= FLAG_INTERRUPT_DISABLE;
+        } else {
+            value &= ~FLAG_INTERRUPT_DISABLE & FLAG_MASK;
+        }
     }
 
     /**
@@ -118,17 +112,15 @@ public class StatusRegister {
     }
 
     /**
-     * Set the decimal flag.
+     * Set the decimal flag to the given value.
+     * @param flag Value to set the flag to.
      */
-    public void setDecimal() {
-        value |= FLAG_DECIMAL;
-    }
-
-    /**
-     * Clear the decimal flag.
-     */
-    public void clearDecimal() {
-        value &= ~FLAG_DECIMAL & FLAG_MASK;
+    public void setDecimal(boolean flag) {
+        if (flag) {
+            value |= FLAG_DECIMAL;
+        } else {
+            value &= ~FLAG_DECIMAL & FLAG_MASK;
+        }
     }
 
     /**
@@ -140,39 +132,23 @@ public class StatusRegister {
     }
 
     /**
-     * Set the software interrupt flag.
-     */
-    public void setSwInterrupt() {
-        value |= FLAG_B;
-    }
-
-    /**
-     * Clear the software interrupt flag.
-     */
-    public void clearSwInterrupt() {
-        value &= ~FLAG_B & FLAG_MASK;
-    }
-
-    /**
      * Get the software interrupt flag.
-     * @return True if the b flag is set, else false.
+     * @return Always returns false.
      */
     public boolean isSwInterrupt() {
-        return (value & FLAG_B) != 0;
+        return false;
     }
 
     /**
-     * Set the overflow flag.
+     * Set the overflow flag to the given value.
+     * @param flag Value to set the flag to.
      */
-    public void setOverflow() {
-        value |= FLAG_OVERFLOW;
-    }
-
-    /**
-     * Clear the overflow flag.
-     */
-    public void clearOverflow() {
-        value &= ~FLAG_OVERFLOW & FLAG_MASK;
+    public void setOverflow(boolean flag) {
+        if (flag) {
+            value |= FLAG_OVERFLOW;
+        } else {
+            value &= ~FLAG_OVERFLOW & FLAG_MASK;
+        }
     }
 
     /**
@@ -184,17 +160,15 @@ public class StatusRegister {
     }
 
     /**
-     * Set the negative flag.
+     * Set the negative flag to the given value.
+     * @param flag Value to set the flag to.
      */
-    public void setNegative() {
-        value |= FLAG_NEGATIVE;
-    }
-
-    /**
-     * Clear the negative flag.
-     */
-    public void clearNegative() {
-        value &= ~FLAG_NEGATIVE & FLAG_MASK;
+    public void setNegative(boolean flag) {
+        if (flag) {
+            value |= FLAG_NEGATIVE;
+        } else {
+            value &= ~FLAG_NEGATIVE & FLAG_MASK;
+        }
     }
 
     /**

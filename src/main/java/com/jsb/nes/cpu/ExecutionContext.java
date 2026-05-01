@@ -24,7 +24,7 @@ public class ExecutionContext {
 
     public boolean nmiPending;
     public boolean irqPending;
-    public Interrupt currentInterrupt;  // Can be hijacked by other interrupts
+    public Interrupt currentInterrupt;
 
     /*
      * Instructions also have access to the most intimate parts of the CPU.
@@ -53,6 +53,7 @@ public class ExecutionContext {
     public void clear() {
         action = null;
         executionDone = false;
+        currentInterrupt = Interrupt.NONE;
         indirectAddressLow = 0;
         indirectAddressHigh = 0;
         baseAddressLow = 0;
