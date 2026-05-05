@@ -31,12 +31,11 @@ public enum AddressMode {
                     context.dbgOpcode, context.dbgPlus1, context.dbgPlus2,
                     OpCode.get(context.dbgOpcode).instruction.name(), address);
 
-            switch (OpCode.get(context.dbgOpcode).executionType) {
-                case ABSOLUTE_READ, ABSOLUTE_STORE, RMW_ABSOLUTE:
-                    return "%s = %02X".formatted(base, context.byteUtil.toUInt(context.memory.read(address)));
-                default:
-                    return base;
-            }
+            return switch (OpCode.get(context.dbgOpcode).executionType) {
+                case ABSOLUTE_READ, ABSOLUTE_STORE, RMW_ABSOLUTE ->
+                        "%s = %02X".formatted(base, context.memory.readUnsigned(address));
+                default -> base;
+            };
         }
     },
 
@@ -52,7 +51,7 @@ public enum AddressMode {
             return "%02X %02X %02X  %3s $%04X = %02X".formatted(
                     context.dbgOpcode, context.dbgPlus1, context.dbgPlus2,
                     OpCode.get(context.dbgOpcode).instruction.name(),
-                    context.dbgEffectiveAddress, context.byteUtil.toUInt(context.memory.read(address)));
+                    context.dbgEffectiveAddress, context.memory.readUnsigned(address));
         }
     },
 
@@ -68,7 +67,7 @@ public enum AddressMode {
             return "%02X %02X %02X  %3s $%04X = %02X".formatted(
                     context.dbgOpcode, context.dbgPlus1, context.dbgPlus2,
                     OpCode.get(context.dbgOpcode).instruction.name(),
-                    context.dbgEffectiveAddress, context.byteUtil.toUInt(context.memory.read(address)));
+                    context.dbgEffectiveAddress, context.memory.readUnsigned(address));
         }
     },
 
@@ -102,9 +101,9 @@ public enum AddressMode {
         @Override
         public String formatInstruction(ExecutionContext context) {
             int baseAddress = (context.dbgPlus2 << 8) | context.dbgPlus1;
-            int indirectHigh = context.byteUtil.toUInt(context.memory.read(baseAddress));
+            int indirectHigh = context.memory.readUnsigned(baseAddress);
             baseAddress = context.dbgPlus1 == 0xFF ? baseAddress & 0xFF00 : baseAddress + 1;    // HW bug
-            int indirectLow = context.byteUtil.toUInt(context.memory.read(baseAddress));
+            int indirectLow = context.memory.readUnsigned(baseAddress);
             int address = (indirectHigh << 8) | indirectLow;
             context.dbgEffectiveAddress = address;
 
@@ -120,13 +119,13 @@ public enum AddressMode {
         @Override
         public String formatInstruction(ExecutionContext context) {
             int baseAddr = (context.dbgPlus1 + context.dbgX) & 0xFF;
-            int address = context.byteUtil.toUInt(context.memory.read(baseAddr)) << 8
-                    | context.byteUtil.toUInt(context.memory.read((baseAddr + 1) & 0xFF));
+            int address = context.memory.readUnsigned(baseAddr) << 8
+                    | context.memory.readUnsigned((baseAddr + 1) & 0xFF);
             context.dbgEffectiveAddress = address;
             return "%02X %02X    %3s ($%02X,X) @ %02X = %04X = %02X".formatted(
                     context.dbgOpcode, context.dbgPlus1,
                     OpCode.get(context.dbgOpcode).instruction.name(), context.dbgPlus1,
-                    baseAddr, address, context.byteUtil.toUInt(context.memory.read(address)));
+                    baseAddr, address, context.memory.readUnsigned(address));
         }
     },
 
@@ -135,14 +134,14 @@ public enum AddressMode {
     INDIRECT_Y {
         @Override
         public String formatInstruction(ExecutionContext context) {
-            int address = context.byteUtil.toUInt(context.memory.read(context.dbgPlus1)) << 8
-                    | context.byteUtil.toUInt(context.memory.read((context.dbgPlus1 + 1) & 0xFF));
+            int address = context.memory.readUnsigned(context.dbgPlus1) << 8
+                    | context.memory.readUnsigned((context.dbgPlus1 + 1) & 0xFF);
             int effectiveAddress = address + context.dbgY;
             context.dbgEffectiveAddress = effectiveAddress;
             return "%02X %02X    %3s ($%02X),Y = $%04X @ $%04X = %02X".formatted(
                     context.dbgOpcode, context.dbgPlus1,
                     OpCode.get(context.dbgOpcode).instruction.name(), context.dbgPlus1,
-                    address, effectiveAddress, context.byteUtil.toUInt(context.memory.read(effectiveAddress)));
+                    address, effectiveAddress, context.memory.readUnsigned(effectiveAddress));
         }
     },
 
@@ -169,7 +168,7 @@ public enum AddressMode {
             return "%02X %02X    %3s $%02X = %02x".formatted(
                     context.dbgOpcode, context.dbgPlus1,
                     OpCode.get(context.dbgOpcode).instruction.name(), context.dbgPlus1,
-                    context.byteUtil.toUInt(context.memory.read(context.dbgPlus1)));
+                    context.memory.readUnsigned(context.dbgPlus1));
         }
     },
 
@@ -183,7 +182,7 @@ public enum AddressMode {
             return "%02X %02X    %3s $%02X,X @ %02X = %02x".formatted(
                     context.dbgOpcode, context.dbgPlus1,
                     OpCode.get(context.dbgOpcode).instruction.name(), context.dbgPlus1, address,
-                    context.byteUtil.toUInt(context.memory.read(address)));
+                    context.memory.readUnsigned(address));
         }
     },
 
@@ -197,7 +196,7 @@ public enum AddressMode {
             return "%02X %02X    %3s $%02X,Y @ %02X = %02x".formatted(
                     context.dbgOpcode, context.dbgPlus1,
                     OpCode.get(context.dbgOpcode).instruction.name(), context.dbgPlus1, address,
-                    context.byteUtil.toUInt(context.memory.read(address)));
+                    context.memory.readUnsigned(address));
         }
     },
 

@@ -1,5 +1,8 @@
 package com.jsb.nes.cpu;
 
+import com.jsb.nes.common.ByteUtil;
+import jakarta.inject.Inject;
+
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -50,6 +53,14 @@ public class CpuMemory {
     private Function<Integer, Byte> prgRead;
     private BiConsumer<Integer, Byte> prgWrite;
 
+    // Dependencies
+    private final ByteUtil byteUtil;
+
+    @Inject
+    public CpuMemory(ByteUtil byteUtil) {
+        this.byteUtil = byteUtil;
+    }
+
     void setPrgHandlers(Function<Integer, Byte> prgRead, BiConsumer<Integer, Byte> prgWrite) {
         this.prgRead = prgRead;
         this.prgWrite = prgWrite;
@@ -74,6 +85,15 @@ public class CpuMemory {
         }
 
         return 0;
+    }
+
+    /**
+     * Convenience method to read an address as an unsigned int
+     * @param address Address to read
+     * @return Byte value at the address, converted to unsigned int.
+     */
+    public int readUnsigned(int address) {
+        return byteUtil.toUInt(read(address));
     }
 
     /**

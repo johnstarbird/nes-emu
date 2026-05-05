@@ -18,17 +18,17 @@ public class Cpu implements Clockable {
 
     private final CpuRegisters registers;
     private final CpuMemory memory;
-    private final ByteUtil byteUtil;
     private final ExecutionContext context;
+    private final ExecutionFsmMap fsmMap;
 
     private long tickCount;
     private long instructionCount;
 
     @Inject
-    public Cpu(CpuRegisters registers, CpuMemory memory, ExecutionContext context, ByteUtil byteUtil) {
+    public Cpu(CpuRegisters registers, CpuMemory memory, ExecutionContext context, ExecutionFsmMap fsmMap) {
         this.registers = registers;
         this.memory = memory;
-        this.byteUtil = byteUtil;
+        this.fsmMap = fsmMap;
         this.context = context;
 
         // Register for events
@@ -85,7 +85,7 @@ public class Cpu implements Clockable {
 
             context.clear();
             if (checkPendingInterrupt()) {
-                context.currentExecutionFsm = ExecutionType.INTERRUPT.getFsm();
+                context.currentExecutionFsm = fsmMap.get(ExecutionType.INTERRUPT);
             } else {
                 decodeNextInstruction();
                 instructionCount++;
@@ -112,14 +112,14 @@ public class Cpu implements Clockable {
 
     private void decodeNextInstruction() {
         final Register pc = registers.getPc();
-        int nextInstruction = byteUtil.toUInt(memory.read(pc.get()));
+        int nextInstruction = memory.readUnsigned(pc.get());
         pc.increment();
         OpCode opCode = OpCode.get(nextInstruction);
         if (opCode == null) {
             throw new InvalidOpCodeException("Unimplemented opcode: %#02X".formatted(nextInstruction));
         }
 
-        context.currentExecutionFsm = opCode.executionType.getFsm();
+        context.currentExecutionFsm = fsmMap.get(opCode.executionType);
         context.action = opCode.instruction.actionMethod;
         if (opCode.instruction == Instruction.BRK) {
             // Special case
@@ -138,17 +138,17 @@ public class Cpu implements Clockable {
         context.dbgY = registers.getY().get();
         context.dbgSp = registers.getSp().get();
         context.dbgStatus = registers.getStatus().get();
-        int pc = registers.getPc().get();
-        context.dbgPc = pc - 1;     // Since we already incremented it
+        int pc = registers.getPc().get() - 1;     // Since we already incremented it
+        context.dbgPc = pc;
 
-        context.dbgOpcode = memory.read(pc);
-        context.dbgPlus1 = memory.read(pc + 1);
-        context.dbgPlus2 = memory.read(pc + 2);
+        context.dbgOpcode = memory.readUnsigned(pc);
+        context.dbgPlus1 = memory.readUnsigned(pc + 1);
+        context.dbgPlus2 = memory.readUnsigned(pc + 2);
 
         String instruction = OpCode.get(context.dbgOpcode).executionType.addressMode.formatInstruction(context);
-        System.out.println("%04X  %-50s  A:%02X X:%02X Y:%02X P:%02X SP:%02X CYC:%d".formatted(
+        System.out.printf("%04X  %-50s  A:%02X X:%02X Y:%02X P:%02X SP:%02X CYC:%d%n",
                 context.dbgPc, instruction, context.dbgA, context.dbgX, context.dbgY,
-                context.dbgStatus, context.dbgSp, tickCount));
+                context.dbgStatus, context.dbgSp, tickCount);
     }
 
     private void postDebug() {
