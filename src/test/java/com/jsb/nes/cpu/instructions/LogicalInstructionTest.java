@@ -241,6 +241,74 @@ public class LogicalInstructionTest extends BaseCpuTest {
     }
 
     @Test
+    public void testAslWithCarryZero() {
+        // Arrange
+        when(registers.getStatus()).thenReturn(regStatus);
+        context.setData(0b0010_0110);
+
+        // Act
+        Instruction.ASL.action(context);
+
+        // Assert
+        assertEquals(0b0100_1100, context.getData());
+        verify(regStatus).setCarry(false);
+        verify(regStatus).setZero(false);
+        verify(regStatus).setNegative(false);
+        verifyNoMoreInteractions(regStatus);
+    }
+
+    @Test
+    public void testAslWithCarryOne() {
+        // Arrange
+        when(registers.getStatus()).thenReturn(regStatus);
+        context.setData(0b1010_0111);
+
+        // Act
+        Instruction.ASL.action(context);
+
+        // Assert
+        assertEquals(0b0100_1110, context.getData());
+        verify(regStatus).setCarry(true);
+        verify(regStatus).setZero(false);
+        verify(regStatus).setNegative(false);
+        verifyNoMoreInteractions(regStatus);
+    }
+
+    @Test
+    public void testAslNegative() {
+        // Arrange
+        when(registers.getStatus()).thenReturn(regStatus);
+        context.setData(0b0100_0101);
+
+        // Act
+        Instruction.ASL.action(context);
+
+        // Assert
+        assertEquals(0b1000_1010, context.getData());
+        verify(regStatus).setCarry(false);
+        verify(regStatus).setZero(false);
+        verify(regStatus).setNegative(true);
+        verifyNoMoreInteractions(regStatus);
+    }
+
+    @Test
+    public void testAslZero() {
+        // Arrange
+        when(registers.getStatus()).thenReturn(regStatus);
+        context.setData(0b1000_0000);
+
+        // Act
+        Instruction.ASL.action(context);
+
+        // Assert
+        assertEquals(0b0000_0000, context.getData());
+        verify(regStatus).setCarry(true);
+        verify(regStatus).setZero(true);
+        verify(regStatus).setNegative(false);
+        verifyNoMoreInteractions(regStatus);
+    }
+
+    @Test
     public void testLsrWithCarryZero() {
         // Arrange
         when(registers.getStatus()).thenReturn(regStatus);

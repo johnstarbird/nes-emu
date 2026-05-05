@@ -1,5 +1,8 @@
 package com.jsb.nes.cpu;
 
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
 public class CpuMemory {
 
     // WRAM = Working RAM.  You've got 2 KiB to remember everything you need.
@@ -41,7 +44,16 @@ public class CpuMemory {
     private static final int CONTROLLER1_ADDR = 0x4016;
     private static final int CONTROLLER2_ADDR = 0x4017;
 
-    private byte[] wram = new byte[WRAM_SIZE];
+    private final byte[] wram = new byte[WRAM_SIZE];
+
+    // Functions to read and write PRG ROM/RAM, courtesy of the mapper
+    private Function<Integer, Byte> prgRead;
+    private BiConsumer<Integer, Byte> prgWrite;
+
+    void setPrgHandlers(Function<Integer, Byte> prgRead, BiConsumer<Integer, Byte> prgWrite) {
+        this.prgRead = prgRead;
+        this.prgWrite = prgWrite;
+    }
 
     /**
      * Read an address from the memory space.  If the caller attempts to read an unmapped
@@ -57,18 +69,27 @@ public class CpuMemory {
             return wram[address & WRAM_MIRROR_MASK];
         }
 
-        // TODO:  Lots of other cases
+        if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
+            return prgRead.apply(address);
+        }
 
         return 0;
     }
 
+    /**
+     * Write a value to an address in memory space.  If unmapped, do nothing.
+     * @param address Address to write to.
+     * @param value Value to write.
+     */
     public void write(int address, byte value) {
         // Working RAM and its mirrors.
         if (address >= WRAM_START && address <= WRAM_MIRROR_END) {
             wram[address & WRAM_MIRROR_MASK] = value;
         }
 
-        // TODO:  Lots of other cases
+        if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
+            prgWrite.accept(address,value);
+        }
 
     }
 }

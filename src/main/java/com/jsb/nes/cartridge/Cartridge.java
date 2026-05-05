@@ -1,5 +1,7 @@
 package com.jsb.nes.cartridge;
 
+import com.jsb.nes.common.events.EventType;
+import com.jsb.nes.common.events.LoadCartridgeEvent;
 import jakarta.inject.Inject;
 
 import java.io.DataInputStream;
@@ -20,5 +22,11 @@ public class Cartridge {
 
         mapperId = flags7BitFields.fromField(Flags7.MAPPER_ID_HIGH_NYBBLE, headerData.flags7()) << 4
                 | flags6BitFields.fromField(Flags6.MAPPER_ID_LOW_NYBBLE, headerData.flags6());
+        Mapper mapper = Mappers.getMapper(mapperId);
+        mapper.load(content.prgRomData(), content.chrRomData());
+
+        LoadCartridgeEvent event = new LoadCartridgeEvent(
+                mapper::prgRead, mapper::prgWrite, mapper::chrRead, mapper::chrWrite);
+        EventType.LOAD_CARTRIDGE.notify(event);
     }
 }

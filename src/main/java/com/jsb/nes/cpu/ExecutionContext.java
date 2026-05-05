@@ -1,6 +1,7 @@
 package com.jsb.nes.cpu;
 
 import com.jsb.nes.common.ByteUtil;
+import jakarta.inject.Inject;
 
 import java.util.function.Consumer;
 
@@ -8,6 +9,7 @@ public class ExecutionContext {
 
     public boolean executionDone;
 
+    public ExecutionFsm currentExecutionFsm;
     public Consumer<ExecutionContext> action;   // Do the opcode logic
 
     private int indirectAddressLow;      // Occasionally used pointer to the base address, low byte
@@ -26,6 +28,12 @@ public class ExecutionContext {
     public boolean irqPending;
     public Interrupt currentInterrupt;
 
+    // These are for debugging.  If we're not debugging, the contents will be irrelevant
+    public long cycleCount;
+    public int dbgA, dbgX, dbgY, dbgSp, dbgStatus, dbgPc;
+    public int dbgOpcode, dbgPlus1, dbgPlus2;
+    public int dbgEffectiveAddress;
+
     /*
      * Instructions also have access to the most intimate parts of the CPU.
      */
@@ -40,15 +48,17 @@ public class ExecutionContext {
      * @param registers CPU registers
      * @param memory Main memory
      */
+    @Inject
     public ExecutionContext(CpuRegisters registers, CpuMemory memory, ByteUtil byteUtil) {
         this.registers = registers;
         this.memory = memory;
         this.byteUtil = byteUtil;
+
+        this.executionDone = true;  // To prime the state machine for the first cycle.
     }
 
     /**
-     * Clear the context for the next instruction.  Don't touch the interrupt flags,
-     * because they may need to persist.
+     * Clear the context for the next instruction.
      */
     public void clear() {
         action = null;

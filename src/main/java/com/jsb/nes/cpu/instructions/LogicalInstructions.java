@@ -23,6 +23,7 @@ public class LogicalInstructions extends BaseInstructions {
     public static void aslAction(ExecutionContext context) {
         int result = context.getData() << 1;
         context.registers.getStatus().setCarry((result & OVERFLOW_BIT) != 0);
+        result &= BYTE_MASK;
         context.setData(result);
         updateNegativeAndZero(context, result);
     }

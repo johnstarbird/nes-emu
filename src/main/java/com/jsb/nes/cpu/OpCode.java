@@ -11,7 +11,7 @@ public class OpCode {
         this.executionType = executionType;
     }
 
-    public OpCode get(int codePoint) {
+    public static OpCode get(int codePoint) {
         return opcodes[codePoint];
     }
 
