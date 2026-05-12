@@ -13,7 +13,7 @@ public class ReturnSubFsm extends ExecutionFsm {
                 (ctx) -> ctx.setEffectiveAddressHigh(fsmUtil.pullFromStack(ctx)),
                 (ctx) -> { },   // Stack pointer data, discarded
                 (ctx) -> {
-                    ctx.registers.getPc().set(ctx.getEffectiveAddress());
+                    ctx.registers.getPc().set(ctx.getEffectiveAddress() + 1);
                     finish(ctx);
                 }
         );

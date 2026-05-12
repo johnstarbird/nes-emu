@@ -7,12 +7,19 @@ import com.jsb.nes.common.events.Event;
 import com.jsb.nes.common.events.LoadCartridgeEvent;
 import com.jsb.nes.common.exception.EffectiveAddressMismatchException;
 import com.jsb.nes.common.exception.InvalidOpCodeException;
+import com.jsb.nes.common.exception.NesException;
 import com.jsb.nes.cpu.register.Register;
 import com.jsb.nes.cpu.register.StatusRegister;
 import jakarta.inject.Inject;
 
+import java.io.InputStream;
+import java.util.Scanner;
+
 import static com.jsb.nes.common.events.EventType.LOAD_CARTRIDGE;
 import static com.jsb.nes.common.events.EventType.RESET;
+import static com.jsb.nes.cpu.Instruction.RTI;
+import static com.jsb.nes.cpu.Instruction.RTS;
+import static com.jsb.nes.cpu.register.StatusRegister.*;
 
 public class Cpu implements Clockable {
 
@@ -23,13 +30,14 @@ public class Cpu implements Clockable {
 
     private long tickCount;
     private long instructionCount;
+    private Scanner goldenScanner;
 
     @Inject
-    public Cpu(CpuRegisters registers, CpuMemory memory, ExecutionContext context, ExecutionFsmMap fsmMap) {
+    public Cpu(CpuRegisters registers, CpuMemory memory, ExecutionFsmMap fsmMap, ByteUtil byteUtil) {
         this.registers = registers;
         this.memory = memory;
         this.fsmMap = fsmMap;
-        this.context = context;
+        this.context = new ExecutionContext(registers, memory, byteUtil);
 
         // Register for events
         RESET.listen(Entity.CPU, this::handleReset);
@@ -39,6 +47,7 @@ public class Cpu implements Clockable {
         powerOn();
 
         // Uncomment this line for golden testing:
+        // initGoldenTest();
         registers.getPc().set(0xC000);
     }
 
@@ -49,7 +58,14 @@ public class Cpu implements Clockable {
         registers.getY().set(0x00);
         registers.getPc().set(Interrupt.RES.getVector());
         registers.getSp().set((byte) -3);
-        registers.getStatus().set(StatusRegister.FLAG_INTERRUPT_DISABLE);
+        registers.getStatus().set(FLAG_INTERRUPT_DISABLE);
+
+        context.executionDone = true;  // To prime the state machine for the first cycle.
+    }
+
+    public void restartTest() {
+        powerOn();
+        registers.getPc().set(0xC000);
     }
 
     /**
@@ -65,12 +81,14 @@ public class Cpu implements Clockable {
     /**
      * Simulate a hard reset.  We don't go through the rigamarole of actually simulating the 6502
      * reset process.  Other than that, the NES itself actually does very little on reset.
-     * @param event
+     * @param event The event that triggered the reset
      */
     private void handleReset(Event event) {
         registers.getPc().set(Interrupt.RES.getVector());
         registers.getStatus().setInterruptDisable(true);
         registers.getSp().set(registers.getSp().get() - 3);     // Decrement by 3, but don't touch stack
+
+        context.executionDone = true;  // To prime the state machine for the first cycle.
 
         // For our own record-keeping
         tickCount = 0;
@@ -81,7 +99,7 @@ public class Cpu implements Clockable {
     public void onTick() {
         if (context.executionDone) {
             // Uncomment the next line for golden test debugging
-            postDebug();
+            // postDebug();
 
             context.clear();
             if (checkPendingInterrupt()) {
@@ -91,7 +109,7 @@ public class Cpu implements Clockable {
                 instructionCount++;
 
                 // Uncomment the next line for golden test debugging
-                preDebug();
+                // preDebug();
             }
         }
 
@@ -127,6 +145,16 @@ public class Cpu implements Clockable {
         }
     }
 
+    private void initGoldenTest() {
+        registers.getPc().set(0xC000);
+        tickCount = 7;  // I guess it assumes that it starts with an RTI
+        InputStream gs = this.getClass().getResourceAsStream("/golden.log");
+        if (gs == null) {
+            throw new NesException("Golden test log not found");
+        }
+        goldenScanner = new Scanner(gs);
+    }
+
     private void preDebug() {
         // Save off the state before instruction execution.  Since we don't have everything we need,
         // and some of what we need will be destroyed after execution, we'll make do with what we can.
@@ -146,17 +174,33 @@ public class Cpu implements Clockable {
         context.dbgPlus2 = memory.readUnsigned(pc + 2);
 
         String instruction = OpCode.get(context.dbgOpcode).executionType.addressMode.formatInstruction(context);
-        System.out.printf("%04X  %-50s  A:%02X X:%02X Y:%02X P:%02X SP:%02X CYC:%d%n",
+        String testLine = "%04X  %-40s  A:%02X X:%02X Y:%02X P:%02X SP:%02X CYC:%d".formatted(
                 context.dbgPc, instruction, context.dbgA, context.dbgX, context.dbgY,
-                context.dbgStatus, context.dbgSp, tickCount);
+                context.dbgStatus | FLAG_1, context.dbgSp, tickCount);
+        String goldenLine = goldenScanner.nextLine();
+        if (testLine.equals(goldenLine)) {
+            System.out.printf("%4d  %s\n", instructionCount, testLine);
+        } else {
+            System.out.printf("\nDiscrepancy in golden test at line %d:\nExpected: %s\nReceived: %s\n",
+                    instructionCount, goldenLine, testLine);
+            throw new NesException("Golden test failed");
+        }
     }
 
     private void postDebug() {
-        if (context.getEffectiveAddress() != context.dbgEffectiveAddress) {
+        Instruction instruction = OpCode.get(context.dbgOpcode).instruction;
+        if (instruction != RTS && instruction != RTI
+                && context.getEffectiveAddress() != context.dbgEffectiveAddress) {
+            // Skip RTS and RTI since we don't compute the effective address for immediate
+            // addressing mode.  If the actual effective address is somehow wrong, then the
+            // PC will be incorrect on the next instruction and fail.
             throw new EffectiveAddressMismatchException(
                     "Addressing mode computed $%04X, but actual effective address was $%04X".formatted(
-                            context.dbgEffectiveAddress, context.getEffectiveAddress()
-                    ));
+                            context.dbgEffectiveAddress, context.getEffectiveAddress()));
+        }
+
+        if (instructionCount == 5003) {
+            throw new RuntimeException("Test successful");
         }
     }
 }

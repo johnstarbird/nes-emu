@@ -8,6 +8,7 @@ import com.jsb.nes.cpu.register.StackRegister;
 import com.jsb.nes.cpu.register.StatusRegister;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
+import org.mockito.Spy;
 
 import java.util.function.Consumer;
 
@@ -26,11 +27,11 @@ public class BaseCpuTest {
     @Mock protected StatusRegister regStatus;
     @Mock protected CpuMemory memory;
     @Mock protected FsmUtil fsmUtil;
+    @Spy protected ByteUtil byteUtil = new ByteUtil();
     @Mock protected Consumer<ExecutionContext> action;
 
     @BeforeEach
     public void setup() {
-        ByteUtil byteUtil = new ByteUtil();
         context = new ExecutionContext(registers, memory, byteUtil);
         context.action = action;
     }

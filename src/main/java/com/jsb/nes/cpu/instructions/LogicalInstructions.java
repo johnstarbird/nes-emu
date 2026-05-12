@@ -30,12 +30,13 @@ public class LogicalInstructions extends BaseInstructions {
 
     // Logical AND Bits in Memory with Accumulator
     public static void bitAction(ExecutionContext context) {
-        int result = context.registers.getA().get() & context.getData();
+        int data = context.getData();
+        int result = context.registers.getA().get() & data;
         StatusRegister status = context.registers.getStatus();
 
         status.setZero(result == 0);
-        status.setOverflow((result & BIT_6) != 0);
-        status.setNegative((result & BIT_7) != 0);
+        status.setOverflow((data & BIT_6) != 0);
+        status.setNegative((data & BIT_7) != 0);
     }
 
     // Exclusive-OR Memory with Accumulator

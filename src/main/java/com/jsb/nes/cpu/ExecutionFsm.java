@@ -1,5 +1,6 @@
 package com.jsb.nes.cpu;
 
+import com.jsb.nes.common.ByteUtil;
 import com.jsb.nes.cpu.executionfsms.FsmUtil;
 import jakarta.inject.Inject;
 
@@ -29,6 +30,9 @@ public abstract class ExecutionFsm {
 
     @Inject
     protected FsmUtil fsmUtil;
+
+    @Inject
+    protected ByteUtil byteUtil;
 
     protected List<Consumer<ExecutionContext>> steps;
     protected int counter = 0;

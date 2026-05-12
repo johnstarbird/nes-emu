@@ -9,6 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -24,6 +25,8 @@ public class BranchCpuTest extends BaseCpuTest {
     public void testBranchNotTaken() {
         // Arrange
         when(fsmUtil.pcNextByte(any(ExecutionContext.class))).thenReturn(0x40);
+        when(registers.getPc()).thenReturn(regPc);
+        when(regPc.get()).thenReturn(0x5225);
         doAnswer(invocation -> {
             context.branchTaken = false;
             return null;
@@ -35,7 +38,7 @@ public class BranchCpuTest extends BaseCpuTest {
         // Assert
         assertEquals(2, cycleCount);
         assertEquals(0x40, context.branchOffset);
-        verify(registers, never()).getPc();
+        verify(regPc, never()).set(anyInt());
     }
 
     @Test

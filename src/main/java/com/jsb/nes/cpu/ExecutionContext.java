@@ -1,7 +1,6 @@
 package com.jsb.nes.cpu;
 
 import com.jsb.nes.common.ByteUtil;
-import jakarta.inject.Inject;
 
 import java.util.function.Consumer;
 
@@ -47,14 +46,12 @@ public class ExecutionContext {
      * Constructor
      * @param registers CPU registers
      * @param memory Main memory
+     * @param byteUtil Byte utilities
      */
-    @Inject
     public ExecutionContext(CpuRegisters registers, CpuMemory memory, ByteUtil byteUtil) {
         this.registers = registers;
         this.memory = memory;
         this.byteUtil = byteUtil;
-
-        this.executionDone = true;  // To prime the state machine for the first cycle.
     }
 
     /**
@@ -78,21 +75,29 @@ public class ExecutionContext {
      * Convenience method for getting the full indirect address
      */
     public int getIndirectAddress() {
-        return (indirectAddressHigh << 8) | indirectAddressLow;
+        return byteUtil.buildU16(indirectAddressHigh, indirectAddressLow);
     }
 
     /**
      * Convenience method for getting the full base address
      */
     public int getBaseAddress() {
-        return (baseAddressHigh << 8) | baseAddressLow;
+        return byteUtil.buildU16(baseAddressHigh, baseAddressLow);
     }
 
     /**
      * Convenience method for getting the full effective address
      */
     public int getEffectiveAddress() {
-        return (effectiveAddressHigh << 8) | effectiveAddressLow;
+        return byteUtil.buildU16(effectiveAddressHigh, effectiveAddressLow);
+    }
+
+    /**
+     * Convenience method for setting the full effective address
+     */
+    public void setEffectiveAddress(int address) {
+        effectiveAddressLow = byteUtil.lowByte(address);
+        effectiveAddressHigh = byteUtil.highByte(address);
     }
 
     /*
