@@ -2,7 +2,7 @@ package com.jsb.nes.cpu.executionfsms;
 
 import com.jsb.nes.cpu.BaseCpuTest;
 import com.jsb.nes.cpu.ExecutionContext;
-import com.jsb.nes.cpu.register.Register;
+import com.jsb.nes.common.Register;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;

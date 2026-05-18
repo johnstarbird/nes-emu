@@ -4,12 +4,11 @@ import com.jsb.nes.common.ByteUtil;
 import com.jsb.nes.common.Clockable;
 import com.jsb.nes.common.events.Entity;
 import com.jsb.nes.common.events.Event;
-import com.jsb.nes.common.events.LoadCartridgeEvent;
+import com.jsb.nes.common.events.messages.LoadCartridgeEvent;
 import com.jsb.nes.common.exception.EffectiveAddressMismatchException;
 import com.jsb.nes.common.exception.InvalidOpCodeException;
 import com.jsb.nes.common.exception.NesException;
-import com.jsb.nes.cpu.register.Register;
-import com.jsb.nes.cpu.register.StatusRegister;
+import com.jsb.nes.common.Register;
 import jakarta.inject.Inject;
 
 import java.io.InputStream;

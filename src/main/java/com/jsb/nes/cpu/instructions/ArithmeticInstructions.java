@@ -1,7 +1,7 @@
 package com.jsb.nes.cpu.instructions;
 
 import com.jsb.nes.cpu.ExecutionContext;
-import com.jsb.nes.cpu.register.Register;
+import com.jsb.nes.common.Register;
 import com.jsb.nes.cpu.register.StatusRegister;
 
 /**

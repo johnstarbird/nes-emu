@@ -2,8 +2,8 @@ package com.jsb.nes.cpu;
 
 import com.jsb.nes.common.ByteUtil;
 import com.jsb.nes.cpu.executionfsms.FsmUtil;
-import com.jsb.nes.cpu.register.Register16;
-import com.jsb.nes.cpu.register.Register8;
+import com.jsb.nes.common.Register16;
+import com.jsb.nes.common.Register8;
 import com.jsb.nes.cpu.register.StackRegister;
 import com.jsb.nes.cpu.register.StatusRegister;
 import org.junit.jupiter.api.BeforeEach;

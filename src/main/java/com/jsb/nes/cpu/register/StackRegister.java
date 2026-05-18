@@ -1,5 +1,7 @@
 package com.jsb.nes.cpu.register;
 
+import com.jsb.nes.common.Register8;
+
 /**
  * Special handling for SP, so the caller doesn't have to worry about maintaining
  * it correctly.

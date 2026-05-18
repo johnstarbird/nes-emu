@@ -1,4 +1,4 @@
-package com.jsb.nes.cpu.register;
+package com.jsb.nes.common;
 
 /**
  * 8-bit register

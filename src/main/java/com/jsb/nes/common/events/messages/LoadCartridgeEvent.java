@@ -1,4 +1,6 @@
-package com.jsb.nes.common.events;
+package com.jsb.nes.common.events.messages;
+
+import com.jsb.nes.common.events.Event;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;

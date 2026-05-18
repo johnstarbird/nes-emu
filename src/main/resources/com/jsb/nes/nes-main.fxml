@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.jsb.nes.NesController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+   <StackPane style="-fx-border-color: black; -fx-border-width: 5; -fx-padding: 10;" VBox.vgrow="NEVER">
+      <children>
+         <ImageView fitHeight="480.0" fitWidth="512.0" pickOnBounds="true" preserveRatio="true" />
+      </children>
+   </StackPane>
+   <HBox alignment="CENTER_LEFT">
+      <children>
+         <HBox alignment="CENTER" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" spacing="15.0">
+            <children>
+                <Button text="Load" />
+               <Button mnemonicParsing="false" text="Reset" />
+            </children>
+         </HBox>
+         <Region HBox.hgrow="ALWAYS" />
+         <HBox alignment="CENTER_RIGHT" fillHeight="false" maxWidth="1.7976931348623157E308">
+            <children>
+               <Button mnemonicParsing="false" onMouseClicked="#onQuitButtonClick" text="Quit" />
+            </children>
+         </HBox>
+      </children>
+   </HBox>
+</VBox>

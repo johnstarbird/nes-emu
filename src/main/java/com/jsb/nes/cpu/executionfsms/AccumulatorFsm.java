@@ -1,7 +1,7 @@
 package com.jsb.nes.cpu.executionfsms;
 
 import com.jsb.nes.cpu.ExecutionFsm;
-import com.jsb.nes.cpu.register.Register;
+import com.jsb.nes.common.Register;
 
 import java.util.List;
 

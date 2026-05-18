@@ -1,7 +1,7 @@
 package com.jsb.nes.cartridge;
 
 import com.jsb.nes.common.events.EventType;
-import com.jsb.nes.common.events.LoadCartridgeEvent;
+import com.jsb.nes.common.events.messages.LoadCartridgeEvent;
 import jakarta.inject.Inject;
 
 import java.io.DataInputStream;

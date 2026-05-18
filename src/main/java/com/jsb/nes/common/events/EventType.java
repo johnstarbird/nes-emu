@@ -9,8 +9,34 @@ import java.util.function.Consumer;
  * event is triggered, it sends that event to all listeners.
  */
 public enum EventType implements Messenger<Event> {
+    /* =============
+     * SYSTEM EVENTS
+       =============*/
+
+    // Reset button is pressed.  Technically not the same as power-off.
     RESET,
-    LOAD_CARTRIDGE
+
+    /* ================
+     * CARTRIDGE EVENTS
+       ================*/
+
+    // Cartridge is loaded.  Technically should only happen at power-on, but this is an emulator
+    // and we can do what we want.  Read the cartridge data and initialize the mapper.
+    LOAD_CARTRIDGE,
+
+    /* ==========
+     * CPU EVENTS
+       ==========*/
+
+    /* ==========
+     * PPU EVENTS
+       ==========*/
+
+    // PPUMASK has just been set.  When rendering is toggled, it takes 3-4 dots before it takes
+    // effect.  If the delay is not emulated, Battletoads crashes.  I'm adding the event, but I
+    // may not bother hooking it up.  With the scanline shortcuts taken in implementation, it may
+    // not be actually be feasible to implement it.
+    PPUMASK_TOGGLE,
     ;
 
     final Map<Entity, Consumer<Event>> handlers = new HashMap<>();

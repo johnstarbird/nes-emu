@@ -1,4 +1,4 @@
-package com.jsb.nes.cpu.register;
+package com.jsb.nes.common;
 
 public class Register {
     private final int sizeMask;
