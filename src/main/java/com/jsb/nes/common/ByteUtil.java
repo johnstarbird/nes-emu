@@ -2,6 +2,8 @@ package com.jsb.nes.common;
 
 public class ByteUtil {
     public static final int BYTE_MASK = 0xFF;
+    public static final int LOW_BYTE_MASK = BYTE_MASK;
+    public static final int HIGH_BYTE_MASK = BYTE_MASK << 8;
 
     public int toUInt(int data) {
         return data & BYTE_MASK;
@@ -17,6 +19,14 @@ public class ByteUtil {
 
     public int highByte(int data) {
         return data >> 8 & BYTE_MASK;
+    }
+
+    public int replaceLowByte(int data, int newByte) {
+        return (data & HIGH_BYTE_MASK) | newByte;
+    }
+
+    public int replaceHighByte(int data, int newByte) {
+        return (data & LOW_BYTE_MASK) | (newByte << 8);
     }
 
     /**

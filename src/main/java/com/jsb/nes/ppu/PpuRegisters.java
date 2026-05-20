@@ -1,4 +1,4 @@
 package com.jsb.nes.ppu;
 
-public class ppu {
+public class PpuRegisters {
 }

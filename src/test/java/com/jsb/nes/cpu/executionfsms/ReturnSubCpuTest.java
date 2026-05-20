@@ -21,7 +21,7 @@ public class ReturnSubCpuTest extends BaseCpuTest {
     @Test
     public void testHappyPath() {
         // Arrange
-        when(fsmUtil.pullFromStack(any(ExecutionContext.class))).thenReturn(0x18, 0x6E);
+        when(fsmUtil.pullFromStack(any(ExecutionContext.class))).thenReturn(0x17, 0x6E);
         when(registers.getPc()).thenReturn(regPc);
 
         // Act

@@ -32,6 +32,10 @@ public enum EventType implements Messenger<Event> {
      * PPU EVENTS
        ==========*/
 
+    // PPU has just started vertical blank.  This will trigger an NMI on the CPU if the
+    // PPUCTRL register has VBlank NMI enabled.
+    VBLANK,
+
     // PPUMASK has just been set.  When rendering is toggled, it takes 3-4 dots before it takes
     // effect.  If the delay is not emulated, Battletoads crashes.  I'm adding the event, but I
     // may not bother hooking it up.  With the scanline shortcuts taken in implementation, it may

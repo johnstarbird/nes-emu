@@ -19,4 +19,15 @@ public class ByteUtilTest {
         assertEquals(0x18, classUnderTest.toUInt(0x18));
         assertEquals(0xD3, classUnderTest.toUInt(-45));
     }
+
+    @Test
+    public void testReplaceLowByte() {
+        assertEquals(0x5823, classUnderTest.replaceLowByte(0x5871, 0x23));
+    }
+
+    @Test
+    public void testReplaceHighByte() {
+        assertEquals(0x9373, classUnderTest.replaceHighByte(0x2F73, 0x93));
+
+    }
 }

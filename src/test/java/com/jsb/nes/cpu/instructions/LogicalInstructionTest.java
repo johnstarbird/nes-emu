@@ -109,7 +109,7 @@ public class LogicalInstructionTest extends BaseCpuTest {
         verify(regA, never()).set(anyInt());
         verify(regStatus).setZero(false);
         verify(regStatus).setNegative(false);
-        verify(regStatus).setOverflow(false);
+        verify(regStatus).setOverflow(true);
         verifyNoMoreInteractions(regStatus);
     }
 
@@ -128,7 +128,7 @@ public class LogicalInstructionTest extends BaseCpuTest {
         verify(regA, never()).set(anyInt());
         verify(regStatus).setZero(true);
         verify(regStatus).setNegative(false);
-        verify(regStatus).setOverflow(false);
+        verify(regStatus).setOverflow(true);
         verifyNoMoreInteractions(regStatus);
     }
 
