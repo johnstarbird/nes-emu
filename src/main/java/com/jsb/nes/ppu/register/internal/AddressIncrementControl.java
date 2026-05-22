@@ -1,4 +1,4 @@
-package com.jsb.nes.ppu.register.common;
+package com.jsb.nes.ppu.register.internal;
 
 import com.jsb.nes.common.exception.NesException;
 

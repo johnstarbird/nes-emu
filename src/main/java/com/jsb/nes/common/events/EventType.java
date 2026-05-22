@@ -46,12 +46,12 @@ public enum EventType implements Messenger<Event> {
     final Map<Entity, Consumer<Event>> handlers = new HashMap<>();
 
     @Override
-    public void listen(Entity owner, Consumer<Event> handler) {
-        handlers.put(owner, handler);
+    public void listen(Entity listener, Consumer<Event> handler) {
+        handlers.put(listener, handler);
     }
 
     @Override
     public void notify(Event event) {
-        handlers.forEach((owner, handler) -> handler.accept(event));
+        handlers.forEach((listener, handler) -> handler.accept(event));
     }
 }

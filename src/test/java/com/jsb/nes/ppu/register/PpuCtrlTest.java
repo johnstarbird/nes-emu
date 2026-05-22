@@ -1,6 +1,6 @@
 package com.jsb.nes.ppu.register;
 
-import com.jsb.nes.ppu.register.common.AddressIncrementControl;
+import com.jsb.nes.ppu.register.internal.AddressIncrementControl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;

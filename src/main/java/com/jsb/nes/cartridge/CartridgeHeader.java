@@ -24,7 +24,7 @@ public class CartridgeHeader {
         @BitFields.BitField(offset=0) NAMETABLE_ARRANGEMENT,    // 0 = Vertical, 1 = Horizontal
         @BitFields.BitField(offset=1) USES_PRG_RAM,
         @BitFields.BitField(offset=2) TRAINER_PRESENT,
-        @BitFields.BitField(offset=3) ALTERNATIVE_ARRANGEMENT,   // Ignore bit 0, use 4-way mirroring
+        @BitFields.BitField(offset=3) ALTERNATIVE_ARRANGEMENT,   // Ignore bit 0, mapper defines arrangement
         @BitFields.BitField(offset=4, size=4) MAPPER_ID_LOW_NYBBLE
     }
     public static final BitFields<Flags6> flags6BitFields = new BitFields<>(Flags6.class);

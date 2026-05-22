@@ -2,8 +2,7 @@ package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.common.BitFields;
 import com.jsb.nes.common.BitfieldRegister8;
-import com.jsb.nes.common.Register8;
-import com.jsb.nes.ppu.register.common.AddressIncrementControl;
+import com.jsb.nes.ppu.register.internal.AddressIncrementControl;
 import jakarta.inject.Inject;
 
 /**

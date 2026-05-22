@@ -1,6 +1,6 @@
 package com.jsb.nes.ppu.register;
 
-import com.jsb.nes.ppu.register.common.OamAddress;
+import com.jsb.nes.ppu.register.internal.OamAddress;
 import jakarta.inject.Inject;
 
 /**

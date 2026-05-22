@@ -1,9 +1,7 @@
 package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.common.ByteUtil;
-import com.jsb.nes.common.Register8;
-import com.jsb.nes.ppu.register.common.OamAddress;
-import com.jsb.nes.ppu.register.common.RegisterLatch;
+import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import jakarta.inject.Inject;
 
 /**

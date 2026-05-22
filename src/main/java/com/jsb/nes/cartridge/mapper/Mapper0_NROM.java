@@ -34,12 +34,12 @@ public class Mapper0_NROM extends Mapper {
     }
 
     @Override
-    public byte chrRead(int address) {
+    public int chrRead(int address) {
         return 0;
     }
 
     @Override
-    public void chrWrite(int address, byte value) {
+    public void chrWrite(int address, int value) {
 
     }
 }

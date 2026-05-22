@@ -1,7 +1,7 @@
 package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.common.ByteUtil;
-import com.jsb.nes.ppu.register.common.VramAddress;
+import com.jsb.nes.ppu.register.internal.VramAddress;
 import jakarta.inject.Inject;
 
 /**

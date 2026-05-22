@@ -1,4 +1,4 @@
-package com.jsb.nes.ppu.register.common;
+package com.jsb.nes.ppu.register.internal;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

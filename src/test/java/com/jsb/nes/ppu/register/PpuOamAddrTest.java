@@ -1,6 +1,6 @@
 package com.jsb.nes.ppu.register;
 
-import com.jsb.nes.ppu.register.common.OamAddress;
+import com.jsb.nes.ppu.register.internal.OamAddress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

@@ -1,18 +1,14 @@
 package com.jsb.nes.ppu.register;
 
-import com.jsb.nes.common.BitfieldRegister8;
-import com.jsb.nes.ppu.register.common.AddressIncrementControl;
-import com.jsb.nes.ppu.register.common.RegisterLatch;
+import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 

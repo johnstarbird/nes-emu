@@ -1,4 +1,4 @@
-package com.jsb.nes.ppu.register.common;
+package com.jsb.nes.ppu.register.internal;
 
 /**
  * This class provides the latching capability for PPU-SCROLL and PPU-ADDR.  Each register uses sixteen bits

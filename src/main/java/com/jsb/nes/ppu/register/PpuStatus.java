@@ -2,7 +2,7 @@ package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.common.BitFields;
 import com.jsb.nes.common.BitfieldRegister8;
-import com.jsb.nes.ppu.register.common.RegisterLatch;
+import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import jakarta.inject.Inject;
 
 /**

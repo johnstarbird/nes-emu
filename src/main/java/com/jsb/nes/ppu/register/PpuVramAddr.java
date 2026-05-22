@@ -1,7 +1,7 @@
 package com.jsb.nes.ppu.register;
 
-import com.jsb.nes.ppu.register.common.RegisterLatch;
-import com.jsb.nes.ppu.register.common.VramAddress;
+import com.jsb.nes.ppu.register.internal.RegisterLatch;
+import com.jsb.nes.ppu.register.internal.VramAddress;
 import jakarta.inject.Inject;
 
 import static com.jsb.nes.common.ByteUtil.BYTE_MASK;

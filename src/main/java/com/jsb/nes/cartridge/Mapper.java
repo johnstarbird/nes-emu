@@ -13,8 +13,8 @@ public abstract class Mapper {
     public abstract byte prgRead(int address);
     public abstract void prgWrite(int address, byte value);
 
-    public abstract byte chrRead(int address);
-    public abstract void chrWrite(int address, byte value);
+    public abstract int chrRead(int address);
+    public abstract void chrWrite(int address, int value);
 
     public abstract void load(byte[] prgMemory, byte[] chrMemory);
 }
