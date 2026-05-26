@@ -9,6 +9,14 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Start point for the JavaFX application.
+ * <br>
+ * WARNING: This application uses both FXML and Guice to do dependency injection.  Any object
+ * injected into a controller and also into another class must be annotated with @Singleton,
+ * or there will be two instances of it.  And chances are, one of them won't be initialized
+ * properly.
+ */
 public class NesApplication extends Application {
 
     private Injector injector;

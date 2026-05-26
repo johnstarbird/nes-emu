@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.image.WritableImage?>
+<?import javafx.scene.image.ImageView?>
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           fx:controller="com.jsb.nes.hardware.javafx.video.VideoController"
+           style="-fx-border-color: black; -fx-border-width: 5; -fx-padding: 10"
+           prefHeight="480.0" prefWidth="512.0">
+
+    <ImageView fx:id="displayView" fitHeight="480.0" fitWidth="512.0" pickOnBounds="true" preserveRatio="true">
+        <WritableImage fx:id="displayImage" width="512" height="480"/>
+    </ImageView>
+
+</StackPane>

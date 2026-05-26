@@ -2,6 +2,8 @@ package com.jsb.nes;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.jsb.nes.hardware.javafx.video.JavaFxVideo;
+import com.jsb.nes.hardware.video.Video;
 import jakarta.inject.Qualifier;
 
 import java.lang.annotation.Retention;
@@ -23,5 +25,14 @@ public class NesModule extends AbstractModule {
     @Message
     static String provideMessage() {
         return "hello world";
+    }
+
+    /**
+     * This configuration isn't strictly necessary, but it's the first step in supporting
+     * multiple platforms, should that ever happen.
+     */
+    @Override
+    protected void configure() {
+        bind(Video.class).to(JavaFxVideo.class);
     }
 }
