@@ -1,6 +1,5 @@
 package com.jsb.nes.ppu;
 
-import com.jsb.nes.cartridge.CartridgeHeader;
 import com.jsb.nes.common.events.Entity;
 import com.jsb.nes.common.events.Event;
 import com.jsb.nes.common.events.EventType;
@@ -9,21 +8,40 @@ import com.jsb.nes.common.events.messages.LoadCartridgeEvent;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-import static com.jsb.nes.cartridge.CartridgeHeader.*;
-import static com.jsb.nes.cartridge.CartridgeHeader.Flags6.*;
+import static com.jsb.nes.cartridge.CartridgeHeader.Flags6.ALTERNATIVE_ARRANGEMENT;
+import static com.jsb.nes.cartridge.CartridgeHeader.Flags6.NAMETABLE_ARRANGEMENT;
+import static com.jsb.nes.cartridge.CartridgeHeader.flags6BitFields;
+import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
 
 /**
  * The PPU memory.  It breaks down as:
  *    $0000 - $1FFF:  CHR memory, defined by the cartridge mapper, used for pattern tables
  *    $2000 - $2FFF:  Mapped to 2KiB VRAM and mirrored, or remapped by cartridge, used for nametables
- *    $3000 - $3EFF:  Unused
+ *    $3000 - $3EFF:  VRAM mirror, or at least most of it.
  *    $3F00 - $3FFF:  32 bytes internal palette RAM, mirrored seven times
  */
 public class PpuMemory {
 
-    // In reality, VRAM is only 2KiB, and the other two are mirrored in a cartridge-defined
-    // manner.  Some cartridges replace or extend the memory up to 4KiB.  It's simpler just
-    // to allocate the full amount here and handle it on behalf of the cartridge.
+    public static final int CHR_MEMORY_START = 0x0000;
+    public static final int CHR_MEMORY_END = 0x1FFF;
+
+    public static final int VRAM_MEMORY_START = 0x2000;
+    public static final int VRAM_MEMORY_END = 0x2FFF;
+    public static final int VRAM_MIRROR_START = 0x3000;
+    public static final int VRAM_MIRROR_END = 0x3EFF;
+    public static final int VRAM_MIRROR_OFFSET = VRAM_MIRROR_START - VRAM_MEMORY_START;
+
+    public static final int PALETTE_MEMORY_START = 0x3F00;
+    public static final int PALETTE_MEMORY_END = 0x3FFF;
+    public static final int BACKGROUND_PALETTE_START = 0x3F00;
+    public static final int SPRITE_PALETTE_START = 0x3F10;
+    public static final int PALETTE_SIZE = 32;
+    public static final int PALETTE_ADDRESS_MASK = 0x001F;   // Low 5 bits = 0 - 31
+
+    // In reality, VRAM is only 2KiB. That's enough for two of the four nametables; the other
+    // two are mirrored in a cartridge-defined manner.  Some cartridges replace or extend the
+    // memory up to 4KiB.  It's simpler just to allocate the full amount here and handle it on
+    // behalf of the cartridge if necessary.
     public static final int VRAM_SIZE = 4096;
 
     // These are the reader and writer defined by the Mapper for accessing CHR memory.
@@ -32,6 +50,9 @@ public class PpuMemory {
 
     // VRAM.  Defined as int so I don't have to worry about signed bytes
     private int[] vram = new int[VRAM_SIZE];
+
+    // Palette RAM
+    private int[] palette = new int[PALETTE_SIZE];
 
     // The name table mirroring defined by the cartridge.  Mirroring can also change on the
     // fly.  This capability might be used by the mapper using single-screen mapping to
@@ -42,6 +63,34 @@ public class PpuMemory {
 
     public PpuMemory() {
         EventType.LOAD_CARTRIDGE.listen(Entity.PPU, this::onCartridgeLoad);
+    }
+
+    public int read(int address) {
+        if (address >= CHR_MEMORY_START && address <= CHR_MEMORY_END) {
+            return chrRead.apply(address);
+        } else if (address >= VRAM_MEMORY_START && address <= VRAM_MIRROR_END) {
+            if (address >= VRAM_MIRROR_START) {
+                address -= VRAM_MIRROR_OFFSET;
+            }
+            return vram[currentMirroring.translate(address)];
+        } else if (address >= PALETTE_MEMORY_START && address <= PALETTE_MEMORY_END) {
+            return palette[address & PALETTE_ADDRESS_MASK];
+        }
+
+        return 0;
+    }
+
+    public void write(int address, int value) {
+        if (address >= CHR_MEMORY_START && address <= CHR_MEMORY_END) {
+            chrWrite.accept(address, value & BYTE_MASK);
+        } else if (address >= VRAM_MEMORY_START && address <= VRAM_MIRROR_END) {
+            if (address >= VRAM_MIRROR_START) {
+                address -= VRAM_MIRROR_OFFSET;
+            }
+            vram[currentMirroring.translate(address)] = value & BYTE_MASK;
+        } else if (address >= PALETTE_MEMORY_START && address <= PALETTE_MEMORY_END) {
+            palette[address & PALETTE_ADDRESS_MASK] = value & BYTE_MASK;
+        }
     }
 
     /**

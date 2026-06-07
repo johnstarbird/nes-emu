@@ -19,9 +19,8 @@ public class CpuMemory {
     private static final int WRAM_MIRROR_END = 0x1FFF;
     private static final int WRAM_MIRROR_MASK = 0x07FF;
 
-    // PPU = Picture Processing Unit.  It could have been named better.  It has eight
-    // mapped registers starting at 0x2000.  The following eight addresses are mirrors
-    // of these registers.
+    // PPU = Picture Processing Unit.  It has eight mapped registers starting at 0x2000.
+    // The eight addresses following those are mirrors of these registers.
     private static final int PPU_REGISTER_START = 0x2000;
     private static final int PPU_REGISTER_END = 0x2007;
 

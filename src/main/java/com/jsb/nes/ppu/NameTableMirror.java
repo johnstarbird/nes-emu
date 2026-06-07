@@ -12,6 +12,8 @@ public enum NameTableMirror {
     ;
 
     public static final int VRAM_ADDRESS_MASK = 0x03FF;
+    private static final int BANK_MASK = 0x0C00;     // Bits 10-11
+    private static final int BANK_SHIFT = 10;
 
     final int[] baseAddr;
 
@@ -19,7 +21,12 @@ public enum NameTableMirror {
         this.baseAddr = baseAddr;
     }
 
-    public int translate(int address, int bank) {
-        return baseAddr[bank] | (address & VRAM_ADDRESS_MASK);
+    public int translate(int address) {
+        return getBaseAddr(address) | (address & VRAM_ADDRESS_MASK);
+    }
+
+    private int getBaseAddr(int address) {
+        int bank = (address & BANK_MASK) >> BANK_SHIFT;
+        return baseAddr[bank];
     }
 }

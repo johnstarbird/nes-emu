@@ -1,6 +1,7 @@
 package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.common.ByteUtil;
+import com.jsb.nes.common.Register8;
 import com.jsb.nes.ppu.register.internal.VramAddress;
 import jakarta.inject.Inject;
 
@@ -16,7 +17,7 @@ import jakarta.inject.Inject;
  * retrieved; there's just a one-cycle delay for each value.  Then at the end, you have to read once
  * more to get the final value from the buffer.
  */
-public class PpuVramData {
+public class PpuVramData extends Register8 {
 
     private final VramAddress vramAddress;
 

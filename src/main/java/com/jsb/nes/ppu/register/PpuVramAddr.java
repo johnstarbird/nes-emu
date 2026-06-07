@@ -1,5 +1,6 @@
 package com.jsb.nes.ppu.register;
 
+import com.jsb.nes.common.Register8;
 import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import com.jsb.nes.ppu.register.internal.VramAddress;
 import jakarta.inject.Inject;
@@ -11,7 +12,7 @@ import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
  * is 16 bits wide, but can only be written to 8 bits at a time.  The first write is to the high byte
  * and the second is to the low byte.  Take heed to the usual warning about sharing the latch.
  */
-public class PpuVramAddr {
+public class PpuVramAddr extends Register8 {
 
     private final RegisterLatch registerLatch;
     private final VramAddress vramAddress;

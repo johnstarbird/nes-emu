@@ -1,4 +1,6 @@
 package com.jsb.nes.common.events.messages;
 
-public class VBlankEvent {
+import com.jsb.nes.common.events.Event;
+
+public class VBlankEvent extends Event {
 }

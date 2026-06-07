@@ -6,8 +6,8 @@ import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
 
 /**
  * Manages the Object Attribute Memory.  This is separate from the PPU's addressable VRAM, and can
- * only be accessed via the PPUOAMADDR and PPUOAMDATA registers.  Typically, that's only done through
- * the hardware DMA.
+ * only be accessed via the PPUOAMADDR and PPUOAMDATA registers.  Typically, only the hardware DMA
+ * uses those registers.
  */
 public class Oam {
 

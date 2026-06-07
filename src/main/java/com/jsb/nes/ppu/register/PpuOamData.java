@@ -1,5 +1,6 @@
 package com.jsb.nes.ppu.register;
 
+import com.jsb.nes.common.Register8;
 import com.jsb.nes.ppu.register.internal.OamAddress;
 import jakarta.inject.Inject;
 
@@ -19,7 +20,7 @@ import jakarta.inject.Inject;
  * OAM DMA does use this register to write to OAM.  DMA is fast enough that it can write the whole thing
  * during VBlank.  Use DMA for writing OAM and life will be good.
  */
-public class PpuOamData {
+public class PpuOamData extends Register8 {
 
     private final OamAddress oamAddress;
 

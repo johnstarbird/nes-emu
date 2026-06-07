@@ -1,6 +1,7 @@
 package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.common.ByteUtil;
+import com.jsb.nes.common.Register8;
 import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import jakarta.inject.Inject;
 
@@ -9,7 +10,7 @@ import jakarta.inject.Inject;
  * should only come from internal PPU code.  The first write is to the xScroll and the second
  * to the yScroll.  Take heed to the usual warning about sharing the latch.
  */
-public class PpuScroll {
+public class PpuScroll extends Register8 {
 
     private final RegisterLatch registerLatch;
 
