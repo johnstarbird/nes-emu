@@ -35,11 +35,11 @@ public class Mapper0_NROM extends Mapper {
 
     @Override
     public int chrRead(int address) {
-        return 0;
+        return (int) chrMemory[address] & 0xFF;
     }
 
     @Override
     public void chrWrite(int address, int value) {
-
+        chrMemory[address] = (byte) (value & 0xFF);
     }
 }

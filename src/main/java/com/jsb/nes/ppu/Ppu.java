@@ -7,12 +7,14 @@ import com.jsb.nes.hardware.video.Display;
 import com.jsb.nes.hardware.video.Video;
 import jakarta.inject.Inject;
 
+import static com.jsb.nes.ppu.PpuConstants.FLAG_RESET_FR_DOT;
 import static com.jsb.nes.ppu.PpuConstants.FRAME_END_DOT;
 import static com.jsb.nes.ppu.PpuConstants.FULL_SCREEN_WIDTH;
 import static com.jsb.nes.ppu.PpuConstants.LAST_VISIBLE_SCANLINE;
 import static com.jsb.nes.ppu.PpuConstants.VBLANK_FR_DOT;
 
 public class Ppu implements Clockable {
+    private static int instanceCount = 0;
 
     private final PpuRegisters registers;
     private final PpuBackgroundRenderer backgroundRenderer;
@@ -24,6 +26,7 @@ public class Ppu implements Clockable {
     @Inject
     public Ppu(PpuRegisters registers, PpuBackgroundRenderer backgroundRenderer, PpuRenderHelper renderHelper,
                Video video) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registers = registers;
         this.backgroundRenderer = backgroundRenderer;
         this.renderHelper = renderHelper;
@@ -35,15 +38,21 @@ public class Ppu implements Clockable {
 
     @Override
     public void onTick() {
+        // Check for events
         if (context.currentScanlineDot == 1 && context.currentScanline <= LAST_VISIBLE_SCANLINE) {
             renderScanline();
         }
         if (context.currentFrameDot == VBLANK_FR_DOT) {
             display.done();     // Show the finished frame
             registers.getPpuStatus().setVBlank(true);
-            EventType.VBLANK.notify(new VBlankEvent());
+            if (registers.getPpuCtrl().isVBlankNmiEnabled()) {
+                EventType.VBLANK.notify(new VBlankEvent());
+            }
+        } else if (context.currentFrameDot == FLAG_RESET_FR_DOT) {
+            registers.getPpuStatus().setVBlank(false);
         }
 
+        // Increment the dot counts
         if (++context.currentScanlineDot == FULL_SCREEN_WIDTH) {
             context.currentScanlineDot = 0;
             context.currentScanline++;

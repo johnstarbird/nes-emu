@@ -14,13 +14,22 @@ public enum EventType implements Messenger<Event> {
        =============*/
 
     // Reset button is pressed.  Technically not the same as power-off.
-    RESET,
+    NES_RESET,
+
+    // Emulator is paused
+    NES_PAUSE,
+
+    // Emulator is resumed
+    NES_RESUME,
+
+    // Emulator should exit
+    NES_EXIT,
 
     /* ================
      * CARTRIDGE EVENTS
        ================*/
 
-    // Cartridge is loaded.  Technically should only happen at power-on, but this is an emulator
+    // Cartridge is loaded.  Technically should only happen at power-on, but this is an emulator,
     // and we can do what we want.  Read the cartridge data and initialize the mapper.
     LOAD_CARTRIDGE,
 

@@ -8,6 +8,7 @@ import static com.jsb.nes.ppu.PpuConstants.SCREEN_WIDTH_IN_TILES;
 import static com.jsb.nes.ppu.PpuConstants.TILE_HEIGHT;
 
 public class PpuBackgroundRenderHelper {
+    private static int instanceCount = 0;
 
     private static final int TILE_OFFSET_MASK = 0x03FF;     // To mask the relative offset in the nametable from the address
     private static final int ADDRESS_NAMETABLE_MASK = 0x0C00;   // To mask off the nametable id from the address
@@ -17,6 +18,7 @@ public class PpuBackgroundRenderHelper {
 
     @Inject
     public PpuBackgroundRenderHelper(PpuMemory ppuMemory) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.ppuMemory = ppuMemory;
     }
 

@@ -11,8 +11,16 @@ import static com.jsb.nes.cartridge.CartridgeHeader.flags6BitFields;
 import static com.jsb.nes.cartridge.CartridgeHeader.flags7BitFields;
 
 public class Cartridge {
+    private static int instanceCount = 0;
 
-    @Inject private CartridgeReader cartridgeReader;
+    private final CartridgeReader cartridgeReader;
+
+    @Inject
+    public Cartridge(CartridgeReader cartridgeReader) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
+        this.cartridgeReader = cartridgeReader;
+    }
+
 
     public void load(DataInputStream stream) {
         CartridgeContent content = cartridgeReader.read(stream);

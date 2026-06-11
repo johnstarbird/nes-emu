@@ -1,12 +1,14 @@
 package com.jsb.nes.cpu;
 
 import com.jsb.nes.common.ByteUtil;
+import com.jsb.nes.ppu.PpuRegisters;
 import jakarta.inject.Inject;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public class CpuMemory {
+    private static int instanceCount = 0;
 
     // WRAM = Working RAM.  You've got 2 KiB to remember everything you need.
     private static final int WRAM_START = 0x0000;
@@ -20,9 +22,10 @@ public class CpuMemory {
     private static final int WRAM_MIRROR_MASK = 0x07FF;
 
     // PPU = Picture Processing Unit.  It has eight mapped registers starting at 0x2000.
-    // The eight addresses following those are mirrors of these registers.
+    // Then it has a gazillion mirrors every 8 bytes after that.
     private static final int PPU_REGISTER_START = 0x2000;
     private static final int PPU_REGISTER_END = 0x2007;
+    private static final int PPU_REGISTER_MIRROR_END = 0x3FFF;
 
     //  The PPU has a mapped register that triggers DMA to OAM (Object Attribute Memory)
     private static final int PPU_OAM_DMA = 0x4014;
@@ -53,10 +56,13 @@ public class CpuMemory {
     private BiConsumer<Integer, Byte> prgWrite;
 
     // Dependencies
+    private final PpuRegisters ppuRegisters;
     private final ByteUtil byteUtil;
 
     @Inject
-    public CpuMemory(ByteUtil byteUtil) {
+    public CpuMemory(PpuRegisters ppuRegisters, ByteUtil byteUtil) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
+        this.ppuRegisters = ppuRegisters;
         this.byteUtil = byteUtil;
     }
 
@@ -77,6 +83,10 @@ public class CpuMemory {
         // Working RAM and its mirrors.
         if (address >= WRAM_START && address <= WRAM_MIRROR_END) {
             return wram[address & WRAM_MIRROR_MASK];
+        }
+
+        if (address >= PPU_REGISTER_START && address <= PPU_REGISTER_MIRROR_END) {
+            return (byte) ppuRegisters.getPpuRegister(address & 0x0007).get();
         }
 
         if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
@@ -104,9 +114,9 @@ public class CpuMemory {
         // Working RAM and its mirrors.
         if (address >= WRAM_START && address <= WRAM_MIRROR_END) {
             wram[address & WRAM_MIRROR_MASK] = value;
-        }
-
-        if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
+        } else if (address >= PPU_REGISTER_START && address <= PPU_REGISTER_MIRROR_END) {
+            ppuRegisters.getPpuRegister(address & 0x0007).set(byteUtil.toUInt(value));
+        } else if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
             prgWrite.accept(address,value);
         }
 

@@ -35,6 +35,7 @@ public class PpuVramData extends Register8 {
     }
 
     public void set(int data) {
+//        System.out.printf("Writing 0x%02X to PPUVRAMDATA\n", data);
         vramAddress.writeAndIncrement(data & ByteUtil.BYTE_MASK);
     }
 }

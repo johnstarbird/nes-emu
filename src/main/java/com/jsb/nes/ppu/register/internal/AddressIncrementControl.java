@@ -1,6 +1,7 @@
 package com.jsb.nes.ppu.register.internal;
 
 import com.jsb.nes.common.exception.NesException;
+import jakarta.inject.Singleton;
 
 /**
  * Common class for handling address increment of the PPU-ADDR register.  The flag is set and cleared
@@ -8,13 +9,19 @@ import com.jsb.nes.common.exception.NesException;
  * PPU-ADDR register to increment automatically by 1 if writing horizontally across the screen, or
  * by 32 if writing vertically down.
  */
+@Singleton
 public class AddressIncrementControl {
+    private static int instanceCount = 0;
 
     public static final int HORIZONTAL_INCREMENT = 1;
     public static final int VERTICAL_INCREMENT = 32;
 
     private int increment;
     private int incrementAmount;
+
+    public AddressIncrementControl() {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
+    }
 
     /**
      * Set the increment value from the PPU-CTRL register.  It should only ever be called by the

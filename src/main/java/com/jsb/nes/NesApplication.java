@@ -2,12 +2,15 @@ package com.jsb.nes;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.jsb.nes.common.events.messages.NesExitEvent;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+
+import static com.jsb.nes.common.events.EventType.NES_EXIT;
 
 /**
  * Start point for the JavaFX application.
@@ -20,6 +23,7 @@ import java.io.IOException;
 public class NesApplication extends Application {
 
     private Injector injector;
+    private Thread nesThread;
 
     @Override
     public void init() {
@@ -36,5 +40,14 @@ public class NesApplication extends Application {
         stage.setScene(scene);
         stage.sizeToScene();
         stage.show();
+
+        Nes nes = injector.getInstance(Nes.class);
+        nesThread = new Thread(nes);
+        nesThread.start();
+    }
+
+    @Override
+    public void stop() {
+        NES_EXIT.notify(new NesExitEvent());
     }
 }

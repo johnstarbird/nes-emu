@@ -5,6 +5,7 @@ import com.jsb.nes.common.Clockable;
 import com.jsb.nes.common.events.Entity;
 import com.jsb.nes.common.events.Event;
 import com.jsb.nes.common.events.messages.LoadCartridgeEvent;
+import com.jsb.nes.common.events.messages.VBlankEvent;
 import com.jsb.nes.common.exception.EffectiveAddressMismatchException;
 import com.jsb.nes.common.exception.InvalidOpCodeException;
 import com.jsb.nes.common.exception.NesException;
@@ -15,12 +16,15 @@ import java.io.InputStream;
 import java.util.Scanner;
 
 import static com.jsb.nes.common.events.EventType.LOAD_CARTRIDGE;
-import static com.jsb.nes.common.events.EventType.RESET;
+import static com.jsb.nes.common.events.EventType.NES_RESET;
+import static com.jsb.nes.common.events.EventType.VBLANK;
 import static com.jsb.nes.cpu.Instruction.RTI;
 import static com.jsb.nes.cpu.Instruction.RTS;
 import static com.jsb.nes.cpu.register.StatusRegister.*;
 
 public class Cpu implements Clockable {
+
+    private static int instanceCount = 0;
 
     private final CpuRegisters registers;
     private final CpuMemory memory;
@@ -33,33 +37,51 @@ public class Cpu implements Clockable {
 
     @Inject
     public Cpu(CpuRegisters registers, CpuMemory memory, ExecutionFsmMap fsmMap, ByteUtil byteUtil) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registers = registers;
         this.memory = memory;
         this.fsmMap = fsmMap;
         this.context = new ExecutionContext(registers, memory, byteUtil);
 
         // Register for events
-        RESET.listen(Entity.CPU, this::handleReset);
         LOAD_CARTRIDGE.listen(Entity.CPU, this::handleCartridgeLoad);
-
-        // Kick-start everything
-        powerOn();
+        VBLANK.listen(Entity.CPU, this::handleVBlank);
 
         // Uncomment this line for golden testing:
         // initGoldenTest();
-        registers.getPc().set(0xC000);
     }
 
-    private void powerOn() {
+    public void powerOn() {
         // Initialize registers
+        int startAddr = memory.readUnsigned(Interrupt.RES.getVector())
+                | memory.readUnsigned(Interrupt.RES.getVector() + 1) << 8;
         registers.getA().set(0x00);
         registers.getX().set(0x00);
         registers.getY().set(0x00);
-        registers.getPc().set(Interrupt.RES.getVector());
+        registers.getPc().set(startAddr);
         registers.getSp().set((byte) -3);
         registers.getStatus().set(FLAG_INTERRUPT_DISABLE);
 
         context.executionDone = true;  // To prime the state machine for the first cycle.
+    }
+
+    /**
+     * Simulate a hard reset.  We don't go through the rigamarole of actually simulating the 6502
+     * reset process.  Other than that, the NES itself actually does very little on reset.
+     */
+    public void reset() {
+        int startAddr = memory.readUnsigned(Interrupt.RES.getVector())
+                | memory.readUnsigned(Interrupt.RES.getVector() + 1) << 8;
+        registers.getPc().set(startAddr);
+        registers.getStatus().setInterruptDisable(true);
+        registers.getSp().set(registers.getSp().get() - 3);     // Decrement by 3, but don't touch stack
+
+        context.currentExecutionFsm.abort(context);
+        context.executionDone = true;  // To prime the state machine for the first cycle.
+
+        // For our own record-keeping
+        tickCount = 0;
+        instructionCount = 0;
     }
 
     public void restartTest() {
@@ -77,21 +99,10 @@ public class Cpu implements Clockable {
         }
     }
 
-    /**
-     * Simulate a hard reset.  We don't go through the rigamarole of actually simulating the 6502
-     * reset process.  Other than that, the NES itself actually does very little on reset.
-     * @param event The event that triggered the reset
-     */
-    private void handleReset(Event event) {
-        registers.getPc().set(Interrupt.RES.getVector());
-        registers.getStatus().setInterruptDisable(true);
-        registers.getSp().set(registers.getSp().get() - 3);     // Decrement by 3, but don't touch stack
-
-        context.executionDone = true;  // To prime the state machine for the first cycle.
-
-        // For our own record-keeping
-        tickCount = 0;
-        instructionCount = 0;
+    private void handleVBlank(Event event) {
+        if (event instanceof VBlankEvent) {
+            context.nmiPending = true;
+        }
     }
 
     @Override
@@ -106,6 +117,9 @@ public class Cpu implements Clockable {
             } else {
                 decodeNextInstruction();
                 instructionCount++;
+
+                // Uncomment the next line for debug tracing to console
+                // trace();
 
                 // Uncomment the next line for golden test debugging
                 // preDebug();
@@ -142,6 +156,25 @@ public class Cpu implements Clockable {
             // Special case
             context.currentInterrupt = Interrupt.BRK;
         }
+    }
+
+    private void trace() {
+        context.dbgA = registers.getA().get();
+        context.dbgX = registers.getX().get();
+        context.dbgY = registers.getY().get();
+        context.dbgSp = registers.getSp().get();
+        context.dbgStatus = registers.getStatus().get();
+        int pc = registers.getPc().get() - 1;     // Since we already incremented it
+
+        context.dbgOpcode = memory.readUnsigned(pc);
+        context.dbgPc = pc;
+        context.dbgPlus1 = memory.readUnsigned(pc + 1);
+        context.dbgPlus2 = memory.readUnsigned(pc + 2);
+
+        String instruction = OpCode.get(context.dbgOpcode).executionType.addressMode.formatInstruction(context);
+        System.out.printf("%8d   %04X  %-40s  A:%02X X:%02X Y:%02X P:%02X SP:%02X CYC:%d\n",
+                instructionCount, pc, instruction, registers.getA().get(), registers.getX().get(),
+                registers.getY().get(), registers.getStatus().get() | FLAG_1, registers.getSp().get(), tickCount);
     }
 
     private void initGoldenTest() {

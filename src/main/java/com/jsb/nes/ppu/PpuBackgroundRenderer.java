@@ -8,6 +8,7 @@ import static com.jsb.nes.ppu.PpuConstants.TILE_HEIGHT;
 import static com.jsb.nes.ppu.PpuConstants.TILE_WIDTH;
 
 public class PpuBackgroundRenderer {
+    private static int instanceCount = 0;
 
     private final PpuRegisters ppuRegisters;
     private final PpuBackgroundRenderHelper backgroundRenderHelper;
@@ -15,6 +16,7 @@ public class PpuBackgroundRenderer {
 
     @Inject
     public PpuBackgroundRenderer(PpuRegisters ppuRegisters, PpuBackgroundRenderHelper backgroundRenderHelper, PpuRenderHelper renderHelper) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.ppuRegisters = ppuRegisters;
         this.backgroundRenderHelper = backgroundRenderHelper;
         this.renderHelper = renderHelper;

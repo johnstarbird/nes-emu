@@ -64,6 +64,14 @@ public abstract class ExecutionFsm {
     }
 
     /**
+     * Reset the FSM from external source.  Typically because we're resetting the system.
+     * @param context Execution context
+     */
+    public void abort(ExecutionContext context) {
+        finish(context);
+    }
+
+    /**
      * Convenience function to do opcode action and finish immediately.
      * @param context Execution context
      */

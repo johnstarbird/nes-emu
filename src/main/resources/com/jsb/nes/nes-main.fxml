@@ -13,6 +13,8 @@
         <HBox alignment="CENTER" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" spacing="15.0">
             <Button onMouseClicked="#onLoadButtonClick" text="Load" />
             <Button mnemonicParsing="false" onMouseClicked="#onResetButtonClick" text="Reset" />
+            <Button mnemonicParsing="false" onMouseClicked="#onPauseButtonClick" text="Pause" />
+            <Button mnemonicParsing="false" onMouseClicked="#onResumeButtonClick" text="Resume" />
         </HBox>
         <Region HBox.hgrow="ALWAYS" />
         <HBox alignment="CENTER_RIGHT" fillHeight="false" maxWidth="1.7976931348623157E308">

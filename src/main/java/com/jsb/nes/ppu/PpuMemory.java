@@ -4,6 +4,7 @@ import com.jsb.nes.common.events.Entity;
 import com.jsb.nes.common.events.Event;
 import com.jsb.nes.common.events.EventType;
 import com.jsb.nes.common.events.messages.LoadCartridgeEvent;
+import jakarta.inject.Singleton;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -20,6 +21,7 @@ import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
  *    $3000 - $3EFF:  VRAM mirror, or at least most of it.
  *    $3F00 - $3FFF:  32 bytes internal palette RAM, mirrored seven times
  */
+@Singleton
 public class PpuMemory {
 
     public static final int CHR_MEMORY_START = 0x0000;

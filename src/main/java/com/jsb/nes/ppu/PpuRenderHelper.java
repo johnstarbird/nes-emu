@@ -1,6 +1,8 @@
 package com.jsb.nes.ppu;
 
 import com.jsb.nes.ppu.register.PpuMask;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 import static com.jsb.nes.ppu.MasterPalette.*;
 import static com.jsb.nes.ppu.PpuConstants.*;
@@ -12,7 +14,9 @@ import static com.jsb.nes.ppu.PpuMemory.SPRITE_PALETTE_START;
  * set up each row of the nametable once for each eight scanlines.  Of course, if anything changes
  * during HBlank, the methods can be called again to adjust.
  */
+@Singleton
 public class PpuRenderHelper {
+    private static int instanceCount = 0;
 
     private static final int LOW_PLANE_MASK = 0b0000_0001;
     private static final int HIGH_PLANE_MASK = 0b0000_0010;
@@ -20,7 +24,9 @@ public class PpuRenderHelper {
     public final PpuRegisters registers;
     public final PpuMemory ppuMemory;
 
+    @Inject
     public PpuRenderHelper(PpuRegisters registers, PpuMemory ppuMemory) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registers = registers;
         this.ppuMemory = ppuMemory;
     }
@@ -31,6 +37,7 @@ public class PpuRenderHelper {
      */
     public void newFrame(PpuContext context) {
         context.currentScanline = 0;
+        context.currentFrame++;
         context.currentFrameDot = (context.currentFrame & 1) == 0 ? 1 : 0;  // Skip first dot on even frames;
         context.currentScanlineDot = context.currentFrameDot;
         initNewScanline(context);

@@ -1,8 +1,8 @@
 package com.jsb.nes.hardware.javafx.video;
 
 import com.jsb.nes.hardware.video.Display;
-import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import javafx.application.Platform;
 import javafx.scene.image.PixelBuffer;
 
 import java.nio.IntBuffer;
@@ -36,6 +36,6 @@ public class JavaFxDisplay extends Display {
 
     @Override
     public void done() {
-        pixelBuffer.updateBuffer(callback -> null);
+        Platform.runLater(() -> pixelBuffer.updateBuffer(callback -> null));
     }
 }

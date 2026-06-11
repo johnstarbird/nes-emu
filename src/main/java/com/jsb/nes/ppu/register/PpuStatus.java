@@ -10,12 +10,14 @@ import jakarta.inject.Inject;
  * should only be used internally by the PPU
  */
 public class PpuStatus extends BitfieldRegister8<PpuStatus.PpuStatusFields> {
+    private static int instanceCount = 0;
 
     private final RegisterLatch registerLatch;
 
     @Inject
     public PpuStatus(RegisterLatch registerLatch) {
         super(PpuStatusFields.class);
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registerLatch = registerLatch;
     }
 

@@ -1,11 +1,18 @@
 package com.jsb.nes.hardware.javafx;
 
+import com.jsb.nes.common.events.messages.NesPauseEvent;
+import com.jsb.nes.common.events.messages.NesResetEvent;
+import com.jsb.nes.common.events.messages.NesResumeEvent;
 import com.jsb.nes.hardware.javafx.video.JavaFxVideo;
 import com.jsb.nes.hardware.video.Display;
 import com.jsb.nes.hardware.video.Video;
 import jakarta.inject.Inject;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+
+import static com.jsb.nes.common.events.EventType.NES_PAUSE;
+import static com.jsb.nes.common.events.EventType.NES_RESET;
+import static com.jsb.nes.common.events.EventType.NES_RESUME;
 
 public class NesController {
 
@@ -25,18 +32,24 @@ public class NesController {
     @FXML
     protected void onLoadButtonClick() {
         System.out.println("Load button clicked");
-        display = video.getDisplay();
-        for (int i = 0; i < 240; i++) {
-            display.plot(i, i, 0xFFFF0000);
-            display.plot(i+1, i, 0xFFFF0000);
-            display.plot(i+2, i, 0xFFFF0000);
-        }
     }
 
     @FXML
     protected void onResetButtonClick() {
         System.out.println("Reset button clicked");
-        display.done();
+        NES_RESET.notify(new NesResetEvent());
+    }
+
+    @FXML
+    protected void onPauseButtonClick() {
+        System.out.println("Pause button clicked");
+        NES_PAUSE.notify(new NesPauseEvent());
+    }
+
+    @FXML
+    protected void onResumeButtonClick() {
+        System.out.println("Resume button clicked");
+        NES_RESUME.notify(new NesResumeEvent());
     }
 
 }

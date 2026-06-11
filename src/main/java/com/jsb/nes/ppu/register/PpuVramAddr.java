@@ -13,12 +13,14 @@ import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
  * and the second is to the low byte.  Take heed to the usual warning about sharing the latch.
  */
 public class PpuVramAddr extends Register8 {
+    private static int instanceCount = 0;
 
     private final RegisterLatch registerLatch;
     private final VramAddress vramAddress;
 
     @Inject
     public PpuVramAddr(RegisterLatch registerLatch, VramAddress vramAddress) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registerLatch = registerLatch;
         this.vramAddress = vramAddress;
     }

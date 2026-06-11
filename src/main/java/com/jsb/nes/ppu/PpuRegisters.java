@@ -10,12 +10,16 @@ import com.jsb.nes.ppu.register.PpuStatus;
 import com.jsb.nes.ppu.register.PpuVramAddr;
 import com.jsb.nes.ppu.register.PpuVramData;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 /**
  * Collection of all PPU addresses.  I've left out OAMDMA because its address isn't contiguous with
  * the others, and I've also implemented DMA as its own component.
  */
+@Singleton
 public class PpuRegisters {
+
+    private static int instanceCount = 0;
 
     private final PpuCtrl ppuCtrl;
     private final PpuMask ppuMask;
@@ -29,6 +33,7 @@ public class PpuRegisters {
     @Inject
     public PpuRegisters(PpuCtrl ppuCtrl, PpuMask ppuMask, PpuStatus ppuStatus, PpuOamAddr oamAddr,
                         PpuOamData oamData, PpuScroll ppuScroll, PpuVramAddr vramAddr, PpuVramData vramData) {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.ppuCtrl = ppuCtrl;
         this.ppuMask = ppuMask;
         this.ppuStatus = ppuStatus;

@@ -15,8 +15,13 @@ package com.jsb.nes.ppu.register.internal;
  * writes to one of the other registers.
  */
 public class RegisterLatch {
+    private static int instanceCount = 0;
 
     private boolean secondWriteLatch = false;
+
+    public void RegisterLatch() {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
+    }
 
     /**
      * Indicates whether a register is on its second write or first.  As a side effect, the value is
