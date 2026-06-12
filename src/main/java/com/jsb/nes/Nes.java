@@ -3,10 +3,7 @@ package com.jsb.nes;
 import com.jsb.nes.cartridge.Cartridge;
 import com.jsb.nes.common.events.Entity;
 import com.jsb.nes.common.events.Event;
-import com.jsb.nes.common.events.messages.NesExitEvent;
-import com.jsb.nes.common.events.messages.NesPauseEvent;
-import com.jsb.nes.common.events.messages.NesResetEvent;
-import com.jsb.nes.common.events.messages.NesResumeEvent;
+import com.jsb.nes.common.events.QueuedEventHandler;
 import com.jsb.nes.cpu.Cpu;
 import com.jsb.nes.ppu.Ppu;
 import jakarta.inject.Inject;
@@ -15,6 +12,7 @@ import jakarta.inject.Singleton;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumSet;
 
 import static com.jsb.nes.common.events.EventType.NES_EXIT;
 import static com.jsb.nes.common.events.EventType.NES_PAUSE;
@@ -23,103 +21,111 @@ import static com.jsb.nes.common.events.EventType.NES_RESUME;
 import static java.lang.Thread.sleep;
 
 public class Nes implements Runnable {
-    private static final int LOOP_QUANTUM = 300;
+    private static final long CPU_CYCLES_PER_SECOND = 1_789_773;
+    private static final long QUANTA_PER_SECOND = 180;  // How many times per second we sleep
+    private static final long CPU_CYCLES_PER_QUANTUM = CPU_CYCLES_PER_SECOND / QUANTA_PER_SECOND;
+    private static final long NANOS_PER_QUANTUM = 1_000_000_000 / QUANTA_PER_SECOND;
 
     public enum NesState {RUN, PAUSE, RESET, EXIT};
+    private enum NesEventRequest {LOAD, SAVE, RESTORE, PAUSE, RUN, RESET, EXIT};
     private NesState state = NesState.RUN;
-    private Thread nesThread;
+    private final EnumSet<NesEventRequest> eventRequests = EnumSet.noneOf(NesEventRequest.class);
 
     private final Cartridge cartridge;
     private final Cpu cpu;
     private final Ppu ppu;
+    private final QueuedEventHandler queuedEventHandler;
 
     @Singleton
     @Inject
-    public Nes(Cartridge cartridge, Cpu cpu, Ppu ppu) {
+    public Nes(Cartridge cartridge, Cpu cpu, Ppu ppu, QueuedEventHandler queuedEventHandler) {
         this.cartridge = cartridge;
         this.cpu = cpu;
         this.ppu = ppu;
+        this.queuedEventHandler = queuedEventHandler;
 
-        NES_PAUSE.listen(Entity.SYSTEM, this::handlePauseEvent);
-        NES_RESUME.listen(Entity.SYSTEM, this::handleResumeEvent);
-        NES_RESET.listen(Entity.SYSTEM, this::handleResetEvent);
-        NES_EXIT.listen(Entity.SYSTEM, this::handleExitEvent);
+        NES_PAUSE.listen(Entity.SYSTEM, this::handleEvent);
+        NES_RESUME.listen(Entity.SYSTEM, this::handleEvent);
+        NES_RESET.listen(Entity.SYSTEM, this::handleEvent);
+        NES_EXIT.listen(Entity.SYSTEM, this::handleEvent);
     }
 
     @Override
     public void run() {
-        nesThread = Thread.currentThread();
-        while (state != NesState.EXIT) {
-            loadCartridge("/roms/game_climber.nes");
-            start();
-        }
+        loadCartridge("/roms/game_climber.nes");
+        start();
     }
 
     public void start() {
         System.out.println("NES starting...");
-        if (state == NesState.RESET) {
-            cpu.reset();
-            state = NesState.RUN;
-        } else {
-            cpu.powerOn();
-        }
-        while (true) {
-            for (int i = 0; i < LOOP_QUANTUM; i++) {
-                cpu.onTick();
-                ppu.onTick();
-                ppu.onTick();
-            }
-            try {
-                // TODO: make quantum time-based to synchronize system to real clock
-                sleep(0);
-            } catch (InterruptedException e) {
-                nesInterrupt();
-                if (state == NesState.RESET || state == NesState.EXIT) {
-                    break;
+        cpu.powerOn();
+        // Expected current nano-time.  Used to sync to expected quantum.
+        long targetNanos = System.nanoTime();
+
+        while (state != NesState.EXIT) {
+            if (state == NesState.RUN) {
+                for (int i = 0; i < CPU_CYCLES_PER_QUANTUM; i++) {
+                    cpu.onTick();
+                    ppu.onTick();
+                    ppu.onTick();
                 }
             }
-        }
-    }
 
-    private void nesInterrupt() {
-        if (state == NesState.PAUSE) {
+            handleDeferredEvents();
+            targetNanos += NANOS_PER_QUANTUM;
             while (true) {
+                long catchupNanos = targetNanos - System.nanoTime();
+                if (catchupNanos < 0) {
+                    catchupNanos = 0;
+                }
+                long millis = catchupNanos / 1_000_000;
+                int leftoverNanos = (int) (catchupNanos % 1_000_000);
                 try {
-                    sleep(5000);
+                    sleep(millis, leftoverNanos);
+                    break;
                 } catch (InterruptedException e) {
-                    if (state == NesState.RUN || state == NesState.EXIT) {
-                        break;
-                    }
+                    // Shouldn't have interrupts here.
                 }
             }
         }
     }
 
-    public void handlePauseEvent(Event event) {
-        if (event instanceof NesPauseEvent) {
-            state = NesState.PAUSE;
-            nesThread.interrupt();
-        }
-    }
+    private void handleDeferredEvents() {
+        queuedEventHandler.resendEvents();
 
-    public void handleResumeEvent(Event event) {
-        if (event instanceof NesResumeEvent) {
+        // These handlers are ordered such that if more than one changes the state, the
+        // one closest to the end has precedence.
+        if (eventRequests.remove(NesEventRequest.RUN)) {
             state = NesState.RUN;
-            nesThread.interrupt();
         }
-    }
 
-    public void handleResetEvent(Event event) {
-        if (event instanceof NesResetEvent) {
-            state = NesState.RESET;
-            nesThread.interrupt();
+        if (eventRequests.remove(NesEventRequest.PAUSE)) {
+            state = NesState.PAUSE;
         }
-    }
 
-    public void handleExitEvent(Event event) {
-        if (event instanceof NesExitEvent) {
+        if (eventRequests.remove(NesEventRequest.RESET)) {
+            cpu.reset();
+            ppu.reset();
+            state = NesState.RUN;
+        }
+
+        if (eventRequests.remove(NesEventRequest.EXIT)) {
             state = NesState.EXIT;
-            nesThread.interrupt();
+        }
+    }
+
+    public void handleEvent(Event event) {
+        switch (event.eventType) {
+            case NES_PAUSE -> {
+                eventRequests.add(NesEventRequest.PAUSE);
+                eventRequests.remove(NesEventRequest.RUN);
+            }
+            case NES_RESUME -> {
+                eventRequests.add(NesEventRequest.RUN);
+                eventRequests.remove(NesEventRequest.PAUSE);
+            }
+            case NES_RESET -> eventRequests.add(NesEventRequest.RESET);
+            case NES_EXIT -> eventRequests.add(NesEventRequest.EXIT);
         }
     }
 

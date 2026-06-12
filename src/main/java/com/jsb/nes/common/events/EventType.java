@@ -61,6 +61,7 @@ public enum EventType implements Messenger<Event> {
 
     @Override
     public void notify(Event event) {
+        event.eventType = this;
         handlers.forEach((listener, handler) -> handler.accept(event));
     }
 }

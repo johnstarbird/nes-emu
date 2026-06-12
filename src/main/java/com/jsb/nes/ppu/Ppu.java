@@ -72,4 +72,9 @@ public class Ppu implements Clockable {
         display = video.getDisplay();
         renderHelper.newFrame(context);
     }
+
+    public void reset() {
+        // This method can be implemented for completeness, but there's really nothing that needs
+        // to be emulated.
+    }
 }
