@@ -114,9 +114,9 @@ public class PpuMemory {
                 definedMirroring = NameTableMirror.FOUR_WAY;
             } else {
                 if (flags6BitFields.fromField(NAMETABLE_ARRANGEMENT, flags6) == 0) {
-                    definedMirroring = NameTableMirror.VERTICAL;
+                    definedMirroring = NameTableMirror.HORIZONTAL;  // For vertical-scrolling games
                 } else {
-                    definedMirroring = NameTableMirror.HORIZONTAL;
+                    definedMirroring = NameTableMirror.VERTICAL;    // For horizontal-scrolling games
                 }
             }
 

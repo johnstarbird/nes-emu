@@ -1,12 +1,16 @@
 package com.jsb.nes.cpu;
 
 import com.jsb.nes.common.ByteUtil;
+import com.jsb.nes.common.events.EventType;
+import com.jsb.nes.common.events.messages.OamDmaStartedEvent;
 import com.jsb.nes.ppu.PpuRegisters;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+@Singleton
 public class CpuMemory {
     private static int instanceCount = 0;
 
@@ -114,6 +118,10 @@ public class CpuMemory {
         // Working RAM and its mirrors.
         if (address >= WRAM_START && address <= WRAM_MIRROR_END) {
             wram[address & WRAM_MIRROR_MASK] = value;
+        } else if (address == PPU_OAM_DMA) {
+            OamDmaStartedEvent event = new OamDmaStartedEvent();
+            event.page = value;
+            EventType.OAM_DMA_STARTED.notify(event);
         } else if (address >= PPU_REGISTER_START && address <= PPU_REGISTER_MIRROR_END) {
             ppuRegisters.getPpuRegister(address & 0x0007).set(byteUtil.toUInt(value));
         } else if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory

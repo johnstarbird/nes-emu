@@ -8,5 +8,6 @@ public enum Entity {
     CPU,
     PPU,
     APU,
+    DMA,
     CARTRIDGE
 }

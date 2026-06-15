@@ -45,11 +45,13 @@ public enum EventType implements Messenger<Event> {
     // PPUCTRL register has VBlank NMI enabled.
     VBLANK,
 
-    // PPUMASK has just been set.  When rendering is toggled, it takes 3-4 dots before it takes
-    // effect.  If the delay is not emulated, Battletoads crashes.  I'm adding the event, but I
-    // may not bother hooking it up.  With the scanline shortcuts taken in implementation, it may
-    // not be actually be feasible to implement it.
-    PPUMASK_TOGGLE,
+    /* ==============
+     * OAM DMA EVENTS
+       ==============*/
+
+    // Notifications that DMA for OAM has started and finished.
+    OAM_DMA_STARTED,
+    OAM_DMA_FINISHED,
     ;
 
     final Map<Entity, Consumer<Event>> handlers = new HashMap<>();

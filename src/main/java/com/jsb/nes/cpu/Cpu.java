@@ -17,6 +17,8 @@ import java.util.Scanner;
 
 import static com.jsb.nes.common.events.EventType.LOAD_CARTRIDGE;
 import static com.jsb.nes.common.events.EventType.NES_RESET;
+import static com.jsb.nes.common.events.EventType.OAM_DMA_FINISHED;
+import static com.jsb.nes.common.events.EventType.OAM_DMA_STARTED;
 import static com.jsb.nes.common.events.EventType.VBLANK;
 import static com.jsb.nes.cpu.Instruction.RTI;
 import static com.jsb.nes.cpu.Instruction.RTS;
@@ -30,22 +32,27 @@ public class Cpu implements Clockable {
     private final CpuMemory memory;
     private final ExecutionContext context;
     private final ExecutionFsmMap fsmMap;
+    private final OamDma oamDma;
 
     private long tickCount;
     private long instructionCount;
+    private boolean oamDmaFlag = false;
     private Scanner goldenScanner;
 
     @Inject
-    public Cpu(CpuRegisters registers, CpuMemory memory, ExecutionFsmMap fsmMap, ByteUtil byteUtil) {
+    public Cpu(CpuRegisters registers, CpuMemory memory, ExecutionFsmMap fsmMap, ByteUtil byteUtil, OamDma oamDma) {
         System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registers = registers;
         this.memory = memory;
         this.fsmMap = fsmMap;
+        this.oamDma = oamDma;
         this.context = new ExecutionContext(registers, memory, byteUtil);
 
         // Register for events
         LOAD_CARTRIDGE.listen(Entity.CPU, this::handleCartridgeLoad);
         VBLANK.listen(Entity.CPU, this::handleVBlank);
+        OAM_DMA_STARTED.listen(Entity.CPU, this::handleOamStarted);
+        OAM_DMA_FINISHED.listen(Entity.CPU, this::handleOamFinished);
 
         // Uncomment this line for golden testing:
         // initGoldenTest();
@@ -84,11 +91,6 @@ public class Cpu implements Clockable {
         instructionCount = 0;
     }
 
-    public void restartTest() {
-        powerOn();
-        registers.getPc().set(0xC000);
-    }
-
     /**
      * On cartridge load, set the memory mapping to the cartridge's mapper
      * @param event Load-cartridge event
@@ -99,10 +101,22 @@ public class Cpu implements Clockable {
         }
     }
 
+    /**
+     * Trigger an NMI when the VBlank event fires
+     * @param event VBlank event
+     */
     private void handleVBlank(Event event) {
         if (event instanceof VBlankEvent) {
             context.nmiPending = true;
         }
+    }
+
+    private void handleOamStarted(Event event) {
+        oamDmaFlag = true;
+    }
+
+    private void handleOamFinished(Event event) {
+        oamDmaFlag = false;
     }
 
     @Override
@@ -110,6 +124,12 @@ public class Cpu implements Clockable {
         if (context.executionDone) {
             // Uncomment the next line for golden test debugging
             // postDebug();
+
+            if (oamDmaFlag) {
+                // We're in the middle of OAM DMA, so CPU is suspended until it finishes.
+                oamDma.onTick();
+                return;
+            }
 
             context.clear();
             if (checkPendingInterrupt()) {
@@ -158,6 +178,8 @@ public class Cpu implements Clockable {
         }
     }
 
+    // Print the current instruction and state to the console.  Turned off by default.
+
     private void trace() {
         context.dbgA = registers.getA().get();
         context.dbgX = registers.getX().get();
@@ -175,6 +197,14 @@ public class Cpu implements Clockable {
         System.out.printf("%8d   %04X  %-40s  A:%02X X:%02X Y:%02X P:%02X SP:%02X CYC:%d\n",
                 instructionCount, pc, instruction, registers.getA().get(), registers.getX().get(),
                 registers.getY().get(), registers.getStatus().get() | FLAG_1, registers.getSp().get(), tickCount);
+    }
+
+    // All the stuff below this is for running the golden test.  It's a bit hacky, so I may
+    // either clean it up or get rid of it (now that things are working)
+
+    public void restartTest() {
+        powerOn();
+        registers.getPc().set(0xC000);
     }
 
     private void initGoldenTest() {
