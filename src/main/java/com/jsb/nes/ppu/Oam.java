@@ -1,6 +1,7 @@
 package com.jsb.nes.ppu;
 
 import com.jsb.nes.common.BitFields;
+import jakarta.inject.Singleton;
 
 import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
 
@@ -9,7 +10,9 @@ import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
  * only be accessed via the PPUOAMADDR and PPUOAMDATA registers.  Typically, only the hardware DMA
  * uses those registers.
  */
+@Singleton
 public class Oam {
+    private static int instanceCount = 0;
 
     public static final int OAM_SIZE = 256;
     public static final int SPRITE_ATTRIBUTES_SIZE = 4;
@@ -17,6 +20,10 @@ public class Oam {
     // OAM actually contains unsigned bytes, but since it's largely bitfields, it's safer
     // to store them as ints.
     private final int[] oam = new int[OAM_SIZE];
+
+    public Oam() {
+        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
+    }
 
     /**
      * Read a byte from OAM
@@ -43,7 +50,8 @@ public class Oam {
      */
     public SpriteAttributes getSpriteAttributes(int spriteNum) {
         int baseAddr = spriteNum * SPRITE_ATTRIBUTES_SIZE;
-        return new SpriteAttributes(oam[baseAddr], oam[baseAddr + 1], oam[baseAddr + 2], oam[baseAddr + 3]);
+        return new SpriteAttributes(oam[baseAddr], oam[baseAddr + 1], oam[baseAddr + 2],
+                oam[baseAddr + 3], spriteNum == 0);
     }
 
     /**
@@ -52,14 +60,16 @@ public class Oam {
     public static class SpriteAttributes {
 
         private final int yPosition, tile, attributes, xPosition;
+        private final boolean isSprite0;
         private final BitFields<TileFields> tileBitFields;
         private final BitFields<AttributeFields> attributeBitFields;
 
-        public SpriteAttributes(int yPosition, int tile, int attributes, int xPosition) {
+        public SpriteAttributes(int yPosition, int tile, int attributes, int xPosition, boolean isSprite0) {
             this.yPosition = yPosition;
             this.tile = tile;
             this.attributes = attributes;
             this.xPosition = xPosition;
+            this.isSprite0 = isSprite0;
 
             this.tileBitFields = new BitFields<>(TileFields.class);
             this.attributeBitFields = new BitFields<>(AttributeFields.class);
@@ -99,6 +109,10 @@ public class Oam {
 
         public int getXPosition() {
             return xPosition;
+        }
+
+        public boolean isSprite0() {
+            return isSprite0;
         }
 
         private enum TileFields {

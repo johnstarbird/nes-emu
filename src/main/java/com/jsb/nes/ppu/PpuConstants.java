@@ -21,10 +21,17 @@ public class PpuConstants {
     public static final int COPY_HOR_T_SC_DOT = 257;    // When to copy horizontal t to v
 
     // Palette details
-    public static final int BACKDROP_FLAG = 0x01000000; // Indicates a palette color is the backdrop color.
-    public static final int FULL_ALPHA = 0xFF000000;    // Max value for alpha component
     public static final int NUM_PALETTES = 4;   // Each, for background and sprites
     public static final int PALETTE_SIZE = 4;
+
+    // ARGB settings for individual pixels.  The background and sprite renderers can use these
+    // flags in the alpha channel while generating the output, then the alpha value can be
+    // rewritten to 0xFF when displaying.
+    public static final int BACKDROP_FLAG = 0x01000000; // Indicates a palette color on a pixel is the backdrop color.
+    public static final int PRIORITY_FLAG = 0x02000000; // Sprite pixel priority: if set, sprite is behind background.
+    public static final int SPRITE_FLAG = 0x04000000;   // Indicates that a sprite has written this pixel
+    public static final int SPRITE0_FLAG = 0x08000000;  // Indicates that sprite0 has written this pixel
+    public static final int FULL_ALPHA = 0xFF000000;    // Max value for alpha component
 
     // Tile (pattern) details
     public static final int PPU_PATTERN_TABLE_START = 0x0000;
@@ -40,6 +47,12 @@ public class PpuConstants {
 
     // Attribute table
     public static final int ATTRIBUTE_TABLE_OFFSET = 960;   // Offset of attribute table from start of nametable
+
+    // Sprite details
+    public static final int NUM_SPRITES = 64;
+    public static final int MAX_SPRITES_PER_SCANLINE = 8;
+    public static final int SPRITE_8x8_HEIGHT = 8;  // Yeah, whatever.  Constant of the year.
+    public static final int SPRITE_8x16_HEIGHT = 16;
 
     private static int frameDot(int scanline, int scanlineDot) {
         return scanline * FULL_SCREEN_WIDTH + scanlineDot;

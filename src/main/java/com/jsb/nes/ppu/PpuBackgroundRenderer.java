@@ -47,7 +47,7 @@ public class PpuBackgroundRenderer {
             int[] colorMap = renderHelper.getTileColorMapping(patternTableId, context.backgroundTileIds[i], tileRow);
             int paletteId = context.backgroundPaletteIds[i];
             for (int j = 0; j < TILE_WIDTH; j++) {
-                context.scanlineOutput[pixel++] = context.backgroundPalette[paletteId][colorMap[j]];
+                context.backgroundScanline[pixel++] = context.backgroundPalette[paletteId][colorMap[j]];
             }
         }
     }

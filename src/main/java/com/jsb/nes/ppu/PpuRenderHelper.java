@@ -54,13 +54,35 @@ public class PpuRenderHelper {
     }
 
     /**
-     * We've been using the alpha channel for each pixel as a flag to indicate whether the pixel is
-     * a background pixel or not.  Now set the channel to max alpha for display.
+     * We've been using the alpha channel for each pixel as flag data form intermediate
+     * processing.  Merge the background and sprite scanlines using the flags as a guide,
+     * then set the channel to max alpha for display.
      * @param context PPU context.
      */
     public void finalizeScanline(PpuContext context) {
+        boolean sprite0Hit = false;
         for (int i = 0; i < VISIBLE_SCREEN_WIDTH; i++) {
-            context.scanlineOutput[i] |= FULL_ALPHA;
+            int backgroundColor = context.backgroundScanline[i];
+            int spriteColor = context.spriteScanline[i];
+            int finalColor = backgroundColor;
+
+            // Default is background.  Sprite overrides, unless it is backdrop or priority 1.
+            if ((spriteColor & SPRITE_FLAG) == SPRITE_FLAG
+                    && (spriteColor & BACKDROP_FLAG) != BACKDROP_FLAG
+                    && (spriteColor & PRIORITY_FLAG) != PRIORITY_FLAG) {
+                finalColor = spriteColor;
+            }
+
+            // Set the sprite0 hit flag if pixel is sprite0, and both background and sprite are visible.
+            if ((spriteColor & (SPRITE0_FLAG | BACKDROP_FLAG)) == SPRITE0_FLAG
+                    && (backgroundColor & BACKDROP_FLAG) != BACKDROP_FLAG) {
+                sprite0Hit = true;
+            }
+
+            context.scanlineOutput[i] = finalColor | FULL_ALPHA;
+            if (sprite0Hit) {
+                registers.getPpuStatus().setSprite0Hit(true);
+            }
         }
     }
 

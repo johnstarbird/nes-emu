@@ -68,6 +68,7 @@ public class Nes implements Runnable {
                     cpu.onTick();
                     ppu.onTick();
                     ppu.onTick();
+                    ppu.onTick();
                 }
             }
 

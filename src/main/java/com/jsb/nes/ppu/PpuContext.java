@@ -28,6 +28,8 @@ public class PpuContext {
     // Sprite info
     public int[][] spritePalette;
 
-    // Workspace for current scanline, will be final output when done.
+    // Workspaces for current scanline
+    public int[] backgroundScanline = new int[VISIBLE_SCREEN_WIDTH];
+    public int[] spriteScanline = new int[VISIBLE_SCREEN_WIDTH];
     public int[] scanlineOutput = new int[VISIBLE_SCREEN_WIDTH];
 }

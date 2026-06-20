@@ -18,17 +18,19 @@ public class Ppu implements Clockable {
 
     private final PpuRegisters registers;
     private final PpuBackgroundRenderer backgroundRenderer;
+    private final PpuSpriteRenderer spriteRenderer;
     private final PpuRenderHelper renderHelper;
     private final PpuContext context;
     private final Video video;
     private Display display;
 
     @Inject
-    public Ppu(PpuRegisters registers, PpuBackgroundRenderer backgroundRenderer, PpuRenderHelper renderHelper,
-               Video video) {
+    public Ppu(PpuRegisters registers, PpuBackgroundRenderer backgroundRenderer, PpuSpriteRenderer spriteRenderer,
+               PpuRenderHelper renderHelper, Video video) {
         System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registers = registers;
         this.backgroundRenderer = backgroundRenderer;
+        this.spriteRenderer = spriteRenderer;
         this.renderHelper = renderHelper;
         this.video = video;
 
@@ -64,6 +66,7 @@ public class Ppu implements Clockable {
 
     private void renderScanline() {
         backgroundRenderer.renderScanline(context);
+        spriteRenderer.renderScanline(context);
         renderHelper.finalizeScanline(context);
         display.plotScanline(context.currentScanline, context.scanlineOutput);
     }
@@ -71,6 +74,7 @@ public class Ppu implements Clockable {
     private void initNewFrame() {
         display = video.getDisplay();
         renderHelper.newFrame(context);
+        spriteRenderer.initFrame();
     }
 
     public void reset() {
