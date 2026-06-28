@@ -11,6 +11,20 @@ import static com.jsb.nes.ppu.PpuConstants.SPRITE_8x16_HEIGHT;
 import static com.jsb.nes.ppu.PpuConstants.SPRITE_8x8_HEIGHT;
 import static com.jsb.nes.ppu.PpuConstants.VISIBLE_SCREEN_HEIGHT;
 
+/**
+ * This class is used to determine which sprites exist on each scanline.  The actual hardware
+ * polls all the sprites at each scanline to see which ones are visible.  Great for hardware,
+ * horribly inefficient in software.
+ * <br>
+ * Since you cant write to OAM safely while the screen is drawing, we can compute everything
+ * once per frame.  We have an array of scanlines, and each one has an array of sprites that
+ * it contains.  Instead of going through all the sprites for each scanline, we can go through
+ * all the sprites once and keep track of which scanlines each one is in.
+ * <br>
+ * We can also keep track of whether any scanline overflows with more than eight sprites.  We
+ * keep track of the lowest number scanline where that happens, so we know when to trigger
+ * the status bit.
+ */
 public class SpriteSorter {
 
     private final Oam oam;
@@ -30,7 +44,7 @@ public class SpriteSorter {
      * @param is8x8 True if sprites are 8x8, false if 8x16.
      */
     public void evaluate(boolean is8x8) {
-        // Initialize all our data.  Null out all the scanline sprites to prevent old ones from leaking.
+        // Initialize all our data.  Null out all the previous sprites to prevent them from leaking memory.
         Arrays.stream(scanlineSprites).forEach(array -> Arrays.fill(array, null));
         Arrays.fill(scanlineSpriteCounts, 0);
         overflowScanline = Integer.MAX_VALUE;
