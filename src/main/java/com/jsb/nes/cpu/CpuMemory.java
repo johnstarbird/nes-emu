@@ -3,6 +3,7 @@ package com.jsb.nes.cpu;
 import com.jsb.nes.common.ByteUtil;
 import com.jsb.nes.common.events.EventType;
 import com.jsb.nes.common.events.messages.OamDmaStartedEvent;
+import com.jsb.nes.controller.Controllers;
 import com.jsb.nes.ppu.PpuRegisters;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -12,8 +13,6 @@ import java.util.function.Function;
 
 @Singleton
 public class CpuMemory {
-    private static int instanceCount = 0;
-
     // WRAM = Working RAM.  You've got 2 KiB to remember everything you need.
     private static final int WRAM_START = 0x0000;
     private static final int WRAM_END = 0x07FF;
@@ -41,17 +40,22 @@ public class CpuMemory {
     private static final int APU_CONTROL = 0x4015;  // For write only
     private static final int APU_FRAME_COUNTER = 0x4017;
 
+    // The two hardware controllers.  Yes, controller 2 shares an address with the APU
+    // Frame Counter.  The controller is read-only, and the frame counter is write-only.
+    private static final int CONTROLLER1_ADDR = 0x4016;
+    private static final int CONTROLLER2_ADDR = 0x4017;
+
+    // The top bits of the controller output are not driven by the controllers, and usually
+    // contain whatever was on the bus before that.  It's usually 0x40, which some poorly
+    // written games require.
+    private static final int TOP_CONTROLLER_BITS = 0x40;
+
     // The rest of the memory is mapped to the cartridge.  The cartridge has a bit of
     // hardware called a mapper that handles its internal ROMs and RAMs.  It can be a
     // straightforward mapping, or use pages to provide as much data as it needs to.
     private static final int CARTRIDGE_START = 0x4020;
     private static final int CARTRIDGE_END = 0xFFFF;
     private static final int CARTRIDGE_SIZE = CARTRIDGE_END - CARTRIDGE_START + 1;
-
-    // The two hardware controllers.  Yes, controller 2 shares an address with the APU
-    // Frame Counter.  The controller is read-only, and the frame counter is write-only.
-    private static final int CONTROLLER1_ADDR = 0x4016;
-    private static final int CONTROLLER2_ADDR = 0x4017;
 
     private final byte[] wram = new byte[WRAM_SIZE];
 
@@ -61,11 +65,12 @@ public class CpuMemory {
 
     // Dependencies
     private final PpuRegisters ppuRegisters;
+    private final Controllers controllers;
     private final ByteUtil byteUtil;
 
     @Inject
-    public CpuMemory(PpuRegisters ppuRegisters, ByteUtil byteUtil) {
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
+    public CpuMemory(PpuRegisters ppuRegisters, Controllers controllers, ByteUtil byteUtil) {
+        this.controllers = controllers;
         this.ppuRegisters = ppuRegisters;
         this.byteUtil = byteUtil;
     }
@@ -91,6 +96,14 @@ public class CpuMemory {
 
         if (address >= PPU_REGISTER_START && address <= PPU_REGISTER_MIRROR_END) {
             return (byte) ppuRegisters.getPpuRegister(address & 0x0007).get();
+        }
+
+        if (address == CONTROLLER1_ADDR) {
+            return (byte) (TOP_CONTROLLER_BITS | (controllers.getController1().isCurrentButtonPressed() ? 1 : 0));
+        }
+
+        if (address == CONTROLLER2_ADDR) {
+            return (byte) (TOP_CONTROLLER_BITS | (controllers.getController2().isCurrentButtonPressed() ? 1 : 0));
         }
 
         if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
@@ -124,6 +137,8 @@ public class CpuMemory {
             EventType.OAM_DMA_STARTED.notify(event);
         } else if (address >= PPU_REGISTER_START && address <= PPU_REGISTER_MIRROR_END) {
             ppuRegisters.getPpuRegister(address & 0x0007).set(byteUtil.toUInt(value));
+        } else if (address == CONTROLLER1_ADDR) {
+            controllers.setStrobe(value);
         } else if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
             prgWrite.accept(address,value);
         }

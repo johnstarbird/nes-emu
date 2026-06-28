@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.AnchorPane?>
+
+<!--
+  This node does nothing, so is disabled, invisible, and unmanaged.  Its only purpose is to allow
+  the keyboard controller controller access to the scene.
+-->
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:id="dummyPane"
+            fx:controller="com.jsb.nes.hardware.javafx.controller.KeyboardControllerController"
+            visible="false" managed="false" disable="true"
+            prefHeight="0.0" prefWidth="0.0">
+
+</AnchorPane>

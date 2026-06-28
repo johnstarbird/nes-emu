@@ -9,6 +9,7 @@
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
     <fx:include source="nes-video.fxml" />
+    <fx:include source="nes-keyboard.fxml" />
     <HBox alignment="CENTER_LEFT">
         <HBox alignment="CENTER" maxWidth="1.7976931348623157E308" nodeOrientation="LEFT_TO_RIGHT" spacing="15.0">
             <Button onMouseClicked="#onLoadButtonClick" text="Load" />

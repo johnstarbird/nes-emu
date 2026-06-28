@@ -53,6 +53,7 @@ public class Nes implements Runnable {
     @Override
     public void run() {
         loadCartridge("/roms/game_climber.nes");
+//        loadCartridge("/roms/bomberman.nes");
         start();
     }
 

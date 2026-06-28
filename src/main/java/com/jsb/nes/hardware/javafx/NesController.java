@@ -3,6 +3,8 @@ package com.jsb.nes.hardware.javafx;
 import com.jsb.nes.common.events.messages.NesPauseEvent;
 import com.jsb.nes.common.events.messages.NesResetEvent;
 import com.jsb.nes.common.events.messages.NesResumeEvent;
+import com.jsb.nes.controller.Controller;
+import com.jsb.nes.controller.Controllers;
 import com.jsb.nes.hardware.javafx.video.JavaFxVideo;
 import com.jsb.nes.hardware.video.Display;
 import com.jsb.nes.hardware.video.Video;
@@ -18,10 +20,13 @@ public class NesController {
 
     private final Video video;
     private Display display;
+    boolean c1 = true;
+    private final Controllers controllers;
 
     @Inject
-    public NesController(JavaFxVideo video) {
+    public NesController(JavaFxVideo video, Controllers controllers) {
         this.video = video;
+        this.controllers = controllers;
     }
 
     @FXML
@@ -31,7 +36,11 @@ public class NesController {
 
     @FXML
     protected void onLoadButtonClick() {
-        System.out.println("Load button clicked");
+//        System.out.println("Load button clicked");
+        Controller controller = c1 ? controllers.getController1() : controllers.getController2();
+        System.out.println("Controller " + (c1 ? "1" : "2") + " button is "
+                + (controller.isCurrentButtonPressed() ? "" : "not") + " pressed");
+        c1 = !c1;
     }
 
     @FXML
