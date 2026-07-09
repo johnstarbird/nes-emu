@@ -16,16 +16,16 @@ import static org.mockito.Mockito.when;
 public class PpuRenderHelperTest {
 
     private static final int[][] EXPECTED_BACKGROUND_PALETTE = {
-            {0x01626249, 0x00902000, 0x00a00b1b, 0x00900035},
-            {0x01626249, 0x0024004f, 0x00001148, 0x00002735},
-            {0x01626249, 0x00004a00, 0x00004f00, 0x00244700},
+            {0x01626249, 0x0001206C, 0x00240B78, 0x0047006C},
+            {0x01626249, 0x006A001B, 0x00601100, 0x00472700},
+            {0x01626249, 0x00014A00, 0x00004F00, 0x0000471B},
             {0x01626249, 0x00000000, 0x00000000, 0x00000000}
 
     };
     private static final int[][] EXPECTED_SPRITE_PALETTE = {
-            {0x01626249, 0x00e15617, 0x00ff3939, 0x00ef235e},
-            {0x01626249, 0x00642287, 0x000e3781, 0x00005569},
-            {0x01626249, 0x00008821, 0x00009005, 0x00478900},
+            {0x01626249, 0x001F56A8, 0x004D39BF, 0x007E23B3},
+            {0x01626249, 0x00B4224B, 0x00AC370A, 0x008C5500},
+            {0x01626249, 0x002D8800, 0x00079000, 0x00008935},
             {0x01626249, 0x00000000, 0x00000000, 0x00000000}
     };
 
@@ -60,12 +60,12 @@ public class PpuRenderHelperTest {
         // Assert
         int[][] palette = context.backgroundPalette;
         for (int i = 0; i < 4; i++) {
-            assertArrayEquals(palette[i], EXPECTED_BACKGROUND_PALETTE[i], "Background arrays differ in row " + i);
+            assertArrayEquals(EXPECTED_BACKGROUND_PALETTE[i], palette[i], "Background arrays differ in row " + i);
         }
 
         palette = context.spritePalette;
         for (int i = 0; i < 4; i++) {
-            assertArrayEquals(palette[i], EXPECTED_SPRITE_PALETTE[i], "Sprite arrays differ in row " + i);
+            assertArrayEquals(EXPECTED_SPRITE_PALETTE[i], palette[i], "Sprite arrays differ in row " + i);
         }
     }
 

@@ -16,8 +16,6 @@ import static com.jsb.nes.ppu.PpuMemory.SPRITE_PALETTE_START;
  */
 @Singleton
 public class PpuRenderHelper {
-    private static int instanceCount = 0;
-
     private static final int LOW_PLANE_MASK = 0b0000_0001;
     private static final int HIGH_PLANE_MASK = 0b0000_0010;
 
@@ -26,7 +24,6 @@ public class PpuRenderHelper {
 
     @Inject
     public PpuRenderHelper(PpuRegisters registers, PpuMemory ppuMemory) {
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registers = registers;
         this.ppuMemory = ppuMemory;
     }
@@ -38,8 +35,7 @@ public class PpuRenderHelper {
     public void newFrame(PpuContext context) {
         context.currentScanline = 0;
         context.currentFrame++;
-        context.currentFrameDot = (context.currentFrame & 1) == 0 ? 1 : 0;  // Skip first dot on even frames;
-        context.currentScanlineDot = context.currentFrameDot;
+        context.currentDot = (context.currentFrame & 1) == 0 ? 1 : 0;  // Skip first dot on even frames;
         initNewScanline(context);
     }
 

@@ -14,6 +14,10 @@ import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
  * In addition, a bit in PPUMASK indicates that pixels are to be drawn in grayscale.  Be aware
  * that emphasizing a grayscale pixel has the same effect, so it will come out with a colored
  * tint to it.
+ * <br>
+ * TODO:  The grayscale rendering method was taken from EmuDevz, which is wrong.  It should be
+ *        rendered by masking off the lower bits of the index into the master palette, so that
+ *        it only uses the colors that are defined in grayscale.  I'll take care of that later.
  */
 public class MasterPalette {
     private static final double DARKEN_FACTOR = 0.75;

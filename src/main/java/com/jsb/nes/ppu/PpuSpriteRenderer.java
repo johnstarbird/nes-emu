@@ -2,6 +2,7 @@ package com.jsb.nes.ppu;
 
 import com.jsb.nes.ppu.Oam.SpriteAttributes;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 import java.util.Arrays;
 
@@ -15,9 +16,8 @@ import static com.jsb.nes.ppu.PpuConstants.TILE_HEIGHT;
 import static com.jsb.nes.ppu.PpuConstants.TILE_WIDTH;
 import static com.jsb.nes.ppu.PpuConstants.VISIBLE_SCREEN_WIDTH;
 
+@Singleton
 public class PpuSpriteRenderer {
-    private static int instanceCount = 0;
-
     private final SpriteSorter spriteSorter;
     private final PpuRegisters ppuRegisters;
     private final PpuRenderHelper renderHelper;
@@ -27,7 +27,6 @@ public class PpuSpriteRenderer {
 
     @Inject
     public PpuSpriteRenderer(SpriteSorter spriteSorter, PpuRegisters ppuRegisters, PpuRenderHelper renderHelper) {
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.spriteSorter = spriteSorter;
         this.ppuRegisters = ppuRegisters;
         this.renderHelper = renderHelper;

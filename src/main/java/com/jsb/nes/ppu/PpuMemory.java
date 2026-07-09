@@ -38,7 +38,9 @@ public class PpuMemory {
     public static final int BACKGROUND_PALETTE_START = 0x3F00;
     public static final int SPRITE_PALETTE_START = 0x3F10;
     public static final int PALETTE_SIZE = 32;
-    public static final int PALETTE_ADDRESS_MASK = 0x001F;   // Low 5 bits = 0 - 31
+    public static final int PALETTE_ADDRESS_MASK = 0b0001_1111;   // Low 5 bits = 0 - 31
+    public static final int PALETTE_SLOT_SELECT = 0b0000_0011;   // Slot within palette
+    public static final int PALETTE_SPRITE_TO_BG_MASK = 0b0000_1111;    // Mask off the BG/Sprite selector
 
     // In reality, VRAM is only 2KiB. That's enough for two of the four nametables; the other
     // two are mirrored in a cartridge-defined manner.  Some cartridges replace or extend the
@@ -76,7 +78,15 @@ public class PpuMemory {
             }
             return vram[currentMirroring.translate(address)];
         } else if (address >= PALETTE_MEMORY_START && address <= PALETTE_MEMORY_END) {
-            return palette[address & PALETTE_ADDRESS_MASK];
+            // Mask off the base address and any mirroring to get the array index
+            int paletteAddress = address & PALETTE_ADDRESS_MASK;
+
+            // If the address is for slot 0 of any sprite palette, convert it to the
+            // corresponding background slot, since they share the value.
+            if ((paletteAddress & PALETTE_SLOT_SELECT) == 0) {
+                paletteAddress &= PALETTE_SPRITE_TO_BG_MASK;
+            }
+            return palette[paletteAddress];
         }
 
         return 0;
@@ -91,7 +101,15 @@ public class PpuMemory {
             }
             vram[currentMirroring.translate(address)] = value & BYTE_MASK;
         } else if (address >= PALETTE_MEMORY_START && address <= PALETTE_MEMORY_END) {
-            palette[address & PALETTE_ADDRESS_MASK] = value & BYTE_MASK;
+            // Mask off the base address and any mirroring to get the array index
+            int paletteAddress = address & PALETTE_ADDRESS_MASK;
+
+            // If the address is for slot 0 of any sprite palette, convert it to the
+            // corresponding background slot, since they share the value.
+            if ((paletteAddress & PALETTE_SLOT_SELECT) == 0) {
+                paletteAddress &= PALETTE_SPRITE_TO_BG_MASK;
+            }
+            palette[paletteAddress] = value & BYTE_MASK;
         }
     }
 

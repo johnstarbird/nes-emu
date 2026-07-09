@@ -45,6 +45,10 @@ public enum EventType implements Messenger<Event> {
     // PPUCTRL register has VBlank NMI enabled.
     VBLANK,
 
+    // The scroll parameters have just been updated.  The next scanline should adjust
+    // to accommodate them.
+    SCROLL_UPDATE,
+
     /* ==============
      * OAM DMA EVENTS
        ==============*/

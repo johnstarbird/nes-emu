@@ -52,8 +52,14 @@ public class Nes implements Runnable {
 
     @Override
     public void run() {
-        loadCartridge("/roms/game_climber.nes");
-//        loadCartridge("/roms/bomberman.nes");
+//        loadCartridge("/roms/SuperTiltBro.nes");
+//        loadCartridge("/roms/240p_test_suite.nes");
+//        loadCartridge("/roms/ppu_split_statusbar.nes");
+//        loadCartridge("/roms/game_climber.nes");  // Mapper 0
+//        loadCartridge("/roms/bomberman.nes");     // Mapper 0
+//        loadCartridge("/roms/scroll.nes");  // Mapper 1
+        loadCartridge("/roms/SuperMarioBros.nes");  // Mapper 0
+//        loadCartridge("/roms/ppu_sprite0hit.nes");
         start();
     }
 
@@ -78,6 +84,7 @@ public class Nes implements Runnable {
             while (true) {
                 long catchupNanos = targetNanos - System.nanoTime();
                 if (catchupNanos < 0) {
+//                    System.out.println("Fell behind!");
                     catchupNanos = 0;
                 }
                 long millis = catchupNanos / 1_000_000;
@@ -144,6 +151,9 @@ public class Nes implements Runnable {
         }
     }
 
+    /**
+     * This was for running the NES test in isolation.  I'll probably delete it later.
+     */
     public void startNesTest() {
 
         try (InputStream is = this.getClass().getResourceAsStream("/roms/nestest.nes")) {

@@ -1,5 +1,6 @@
 package com.jsb.nes.ppu.register;
 
+import com.jsb.nes.ppu.register.internal.Loopy;
 import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +17,9 @@ public class PpuScrollTest {
 
     @Mock
     private RegisterLatch registerLatch;
+
+    @Mock
+    private Loopy loopyRegister;
 
     @InjectMocks
     private PpuScroll classUnderTest;

@@ -1,6 +1,7 @@
 package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.ppu.register.internal.AddressIncrementControl;
+import com.jsb.nes.ppu.register.internal.Loopy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
@@ -17,7 +18,10 @@ import static org.mockito.Mockito.verify;
 public class PpuCtrlTest {
 
     @Mock
-    AddressIncrementControl addressIncrementControl;
+    private AddressIncrementControl addressIncrementControl;
+
+    @Mock
+    private Loopy loopyRegister;
 
     @InjectMocks
     private PpuCtrl classUnderTest;

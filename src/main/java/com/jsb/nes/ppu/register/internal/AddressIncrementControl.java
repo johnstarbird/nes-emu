@@ -11,17 +11,11 @@ import jakarta.inject.Singleton;
  */
 @Singleton
 public class AddressIncrementControl {
-    private static int instanceCount = 0;
-
     public static final int HORIZONTAL_INCREMENT = 1;
     public static final int VERTICAL_INCREMENT = 32;
 
     private int increment;
     private int incrementAmount;
-
-    public AddressIncrementControl() {
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
-    }
 
     /**
      * Set the increment value from the PPU-CTRL register.  It should only ever be called by the

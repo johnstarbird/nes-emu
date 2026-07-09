@@ -2,6 +2,7 @@ package com.jsb.nes.ppu.register;
 
 import com.jsb.nes.common.ByteUtil;
 import com.jsb.nes.common.Register8;
+import com.jsb.nes.ppu.register.internal.Loopy;
 import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import jakarta.inject.Inject;
 
@@ -13,20 +14,24 @@ import jakarta.inject.Inject;
 public class PpuScroll extends Register8 {
 
     private final RegisterLatch registerLatch;
+    private final Loopy loopy;
 
     private int xScroll;
     private int yScroll;
 
     @Inject
-    public PpuScroll(RegisterLatch registerLatch) {
+    public PpuScroll(RegisterLatch registerLatch, Loopy loopy) {
         this.registerLatch = registerLatch;
+        this.loopy = loopy;
     }
 
     public void set(int value) {
         if (registerLatch.isSecondWrite()) {
             yScroll = value & ByteUtil.BYTE_MASK;
+            loopy.updateYScroll(value);
         } else {
             xScroll = value & ByteUtil.BYTE_MASK;
+            loopy.updateXScroll(value);
         }
     }
 

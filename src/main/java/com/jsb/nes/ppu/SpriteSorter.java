@@ -16,10 +16,10 @@ import static com.jsb.nes.ppu.PpuConstants.VISIBLE_SCREEN_HEIGHT;
  * polls all the sprites at each scanline to see which ones are visible.  Great for hardware,
  * horribly inefficient in software.
  * <br>
- * Since you cant write to OAM safely while the screen is drawing, we can compute everything
+ * Since you can't write to OAM safely while the screen is drawing, we can compute everything
  * once per frame.  We have an array of scanlines, and each one has an array of sprites that
  * it contains.  Instead of going through all the sprites for each scanline, we can go through
- * all the sprites once and keep track of which scanlines each one is in.
+ * all the sprites once and keep track of which scanlines each one intersects.
  * <br>
  * We can also keep track of whether any scanline overflows with more than eight sprites.  We
  * keep track of the lowest number scanline where that happens, so we know when to trigger
@@ -53,7 +53,8 @@ public class SpriteSorter {
         for (int i = 0; i < NUM_SPRITES; i++) {
             SpriteAttributes spriteAttributes = oam.getSpriteAttributes(i);
 
-            // Go from 1 to sprite height because actual scanline is shifted down one due to render pipeline delay.
+            // Go from 1 to sprite height instead of 0 to (sprite height - 1), because the actual
+            // scanlines that the sprite covers are shifted down one due to render pipeline delay.
             for (int line = 1; line <= spriteLines; line++) {
                 int scanline = spriteAttributes.getYPosition() + line;
                 if (scanline >= VISIBLE_SCREEN_HEIGHT) {

@@ -13,12 +13,14 @@ public class PpuConstants {
     public static final int FULL_SCREEN_WIDTH = 341;
     public static final int FULL_SCREEN_HEIGHT = 262;
 
-    // Times when certain events happen.  If the constant name contains "FR_DOT", the dot refers to
-    // the dot within the frame.  If it's "SC_DOT", that means the dot within the scanline.
-    public static final int VBLANK_FR_DOT = frameDot((POST_RENDER_SCANLINE + 1), 1);    // When we signal VBlank
-    public static final int FLAG_RESET_FR_DOT = frameDot(PRE_RENDER_SCANLINE, 1);    // When to clear VBlank, sprite 0, and overflow
-    public static final int FRAME_END_DOT = frameDot(PRE_RENDER_SCANLINE, FULL_SCREEN_WIDTH);
-    public static final int COPY_HOR_T_SC_DOT = 257;    // When to copy horizontal t to v
+    // Times when certain events happen.
+    public static final int DRAW_SCANLINE_DOT = 1;
+    public static final int VBLANK_DOT = frameDot((POST_RENDER_SCANLINE + 1), 1);
+    public static final int PPUSTATUS_FLAGS_RESET_DOT = frameDot(PRE_RENDER_SCANLINE, 1);
+    public static final int LAST_DOT = frameDot(PRE_RENDER_SCANLINE, FULL_SCREEN_WIDTH) - 1;
+    public static final int INCREMENT_Y_DOT = 256;
+    public static final int COPY_HOR_T_TO_V_DOT = 257;    // When to copy horizontal t to v
+    public static final int COPY_VERT_T_TO_V_DOT = frameDot(PRE_RENDER_SCANLINE, 304);
 
     // Palette details
     public static final int NUM_PALETTES = 4;   // Each, for background and sprites
@@ -44,6 +46,7 @@ public class PpuConstants {
 
     // Nametable details
     public static final int NAMETABLES_START = 0x2000;
+    public static final int NAMETABLE_SIZE = 0x0400;
 
     // Attribute table
     public static final int ATTRIBUTE_TABLE_OFFSET = 960;   // Offset of attribute table from start of nametable
@@ -54,7 +57,14 @@ public class PpuConstants {
     public static final int SPRITE_8x8_HEIGHT = 8;  // Yeah, whatever.  Constant of the year.
     public static final int SPRITE_8x16_HEIGHT = 16;
 
-    private static int frameDot(int scanline, int scanlineDot) {
+    /**
+     * Convenience function to compute the dot within the frame given the scanline and the dot
+     * within the scanline
+     * @param scanline Scanline that dot is on
+     * @param scanlineDot Dot within the scanline
+     * @return Dot number within the frame
+     */
+    public static int frameDot(int scanline, int scanlineDot) {
         return scanline * FULL_SCREEN_WIDTH + scanlineDot;
     }
 }

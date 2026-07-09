@@ -11,8 +11,7 @@ public class PpuContext {
 
     public int currentFrame;        // Frame number
     public int currentScanline;     // From 0 to 239 visible, 240 to 261 at VBlank
-    public int currentScanlineDot;  // Unit of timing on a scanline, 0 to 255 visible, 256 to 340 on HBlank
-    public int currentFrameDot;     // Current dot as measured over entire frame.
+    public int currentDot;          // Current dot as measured over entire frame.
     public int currentNameTableId;  // ID of nametable that rendering starts in
 
     // Scroll info

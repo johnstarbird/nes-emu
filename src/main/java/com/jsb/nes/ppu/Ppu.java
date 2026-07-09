@@ -6,33 +6,40 @@ import com.jsb.nes.common.events.messages.VBlankEvent;
 import com.jsb.nes.hardware.video.Display;
 import com.jsb.nes.hardware.video.Video;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
-import static com.jsb.nes.ppu.PpuConstants.FLAG_RESET_FR_DOT;
-import static com.jsb.nes.ppu.PpuConstants.FRAME_END_DOT;
+import static com.jsb.nes.ppu.PpuConstants.DRAW_SCANLINE_DOT;
 import static com.jsb.nes.ppu.PpuConstants.FULL_SCREEN_WIDTH;
-import static com.jsb.nes.ppu.PpuConstants.LAST_VISIBLE_SCANLINE;
-import static com.jsb.nes.ppu.PpuConstants.VBLANK_FR_DOT;
+import static com.jsb.nes.ppu.PpuConstants.LAST_DOT;
+import static com.jsb.nes.ppu.PpuConstants.PPUSTATUS_FLAGS_RESET_DOT;
+import static com.jsb.nes.ppu.PpuConstants.VBLANK_DOT;
 
+@Singleton
 public class Ppu implements Clockable {
-    private static int instanceCount = 0;
-
     private final PpuRegisters registers;
     private final PpuBackgroundRenderer backgroundRenderer;
     private final PpuSpriteRenderer spriteRenderer;
     private final PpuRenderHelper renderHelper;
     private final PpuContext context;
+    private final DotScheduler dotScheduler;
     private final Video video;
     private Display display;
 
     @Inject
     public Ppu(PpuRegisters registers, PpuBackgroundRenderer backgroundRenderer, PpuSpriteRenderer spriteRenderer,
-               PpuRenderHelper renderHelper, Video video) {
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
+               PpuRenderHelper renderHelper, DotScheduler dotScheduler, Video video) {
         this.registers = registers;
         this.backgroundRenderer = backgroundRenderer;
         this.spriteRenderer = spriteRenderer;
         this.renderHelper = renderHelper;
+        this.dotScheduler = dotScheduler;
         this.video = video;
+
+        dotScheduler.schedulePerVisibleScanline(DRAW_SCANLINE_DOT, this::renderScanline);
+        dotScheduler.schedulePerScanline(FULL_SCREEN_WIDTH - 1, this::incrementScanline);
+        dotScheduler.schedule(VBLANK_DOT, this::startVBlankHandler);
+        dotScheduler.schedule(PPUSTATUS_FLAGS_RESET_DOT, this::clearPpuStatusFlags);
+        dotScheduler.schedule(LAST_DOT, this::initNewFrame);
 
         context = new PpuContext();
         initNewFrame();
@@ -40,28 +47,8 @@ public class Ppu implements Clockable {
 
     @Override
     public void onTick() {
-        // Check for events
-        if (context.currentScanlineDot == 1 && context.currentScanline <= LAST_VISIBLE_SCANLINE) {
-            renderScanline();
-        }
-        if (context.currentFrameDot == VBLANK_FR_DOT) {
-            display.done();     // Show the finished frame
-            registers.getPpuStatus().setVBlank(true);
-            if (registers.getPpuCtrl().isVBlankNmiEnabled()) {
-                EventType.VBLANK.notify(new VBlankEvent());
-            }
-        } else if (context.currentFrameDot == FLAG_RESET_FR_DOT) {
-            registers.getPpuStatus().setVBlank(false);
-        }
-
-        // Increment the dot counts
-        if (++context.currentScanlineDot == FULL_SCREEN_WIDTH) {
-            context.currentScanlineDot = 0;
-            context.currentScanline++;
-        }
-        if (++context.currentFrameDot == FRAME_END_DOT) {
-            initNewFrame();
-        }
+        int currentDot = context.currentDot++;
+        dotScheduler.runHandlersForDot(currentDot);
     }
 
     private void renderScanline() {
@@ -71,10 +58,28 @@ public class Ppu implements Clockable {
         display.plotScanline(context.currentScanline, context.scanlineOutput);
     }
 
+    private void incrementScanline() {
+        context.currentScanline++;
+    }
+
     private void initNewFrame() {
         display = video.getDisplay();
         renderHelper.newFrame(context);
         spriteRenderer.initFrame();
+    }
+
+    private void startVBlankHandler() {
+        display.done();     // Show the finished frame
+        registers.getPpuStatus().setVBlank(true);
+        if (registers.getPpuCtrl().isVBlankNmiEnabled()) {
+            EventType.VBLANK.notify(new VBlankEvent());
+        }
+    }
+
+    private void clearPpuStatusFlags() {
+        registers.getPpuStatus().setVBlank(false);
+        registers.getPpuStatus().setSprite0Hit(false);
+        registers.getPpuStatus().setSpriteOverflow(false);
     }
 
     public void reset() {

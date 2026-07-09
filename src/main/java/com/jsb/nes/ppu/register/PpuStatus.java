@@ -4,20 +4,19 @@ import com.jsb.nes.common.BitFields;
 import com.jsb.nes.common.BitfieldRegister8;
 import com.jsb.nes.ppu.register.internal.RegisterLatch;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 /**
  * PPU-STATUS register, mapped to $2002 on the CPU bus.  This is a read-only register, so the setters
  * should only be used internally by the PPU
  */
+@Singleton
 public class PpuStatus extends BitfieldRegister8<PpuStatus.PpuStatusFields> {
-    private static int instanceCount = 0;
-
     private final RegisterLatch registerLatch;
 
     @Inject
     public PpuStatus(RegisterLatch registerLatch) {
         super(PpuStatusFields.class);
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.registerLatch = registerLatch;
     }
 

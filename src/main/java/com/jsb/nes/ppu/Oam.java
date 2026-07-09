@@ -12,18 +12,12 @@ import static com.jsb.nes.common.ByteUtil.BYTE_MASK;
  */
 @Singleton
 public class Oam {
-    private static int instanceCount = 0;
-
     public static final int OAM_SIZE = 256;
     public static final int SPRITE_ATTRIBUTES_SIZE = 4;
 
     // OAM actually contains unsigned bytes, but since it's largely bitfields, it's safer
     // to store them as ints.
     private final int[] oam = new int[OAM_SIZE];
-
-    public Oam() {
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
-    }
 
     /**
      * Read a byte from OAM

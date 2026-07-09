@@ -3,6 +3,7 @@ package com.jsb.nes.ppu.register;
 import com.jsb.nes.common.BitFields;
 import com.jsb.nes.common.BitfieldRegister8;
 import com.jsb.nes.ppu.register.internal.AddressIncrementControl;
+import com.jsb.nes.ppu.register.internal.Loopy;
 import jakarta.inject.Inject;
 
 /**
@@ -13,11 +14,13 @@ import jakarta.inject.Inject;
 public class PpuCtrl extends BitfieldRegister8<PpuCtrl.PpuCtrlFields> {
 
     private final AddressIncrementControl addressIncrementControl;
+    private final Loopy loopyRegister;
 
     @Inject
-    public PpuCtrl(AddressIncrementControl addressIncrementControl) {
+    public PpuCtrl(AddressIncrementControl addressIncrementControl, Loopy loopyRegister) {
         super(PpuCtrlFields.class);
         this.addressIncrementControl = addressIncrementControl;
+        this.loopyRegister = loopyRegister;
     }
 
     /**
@@ -93,6 +96,7 @@ public class PpuCtrl extends BitfieldRegister8<PpuCtrl.PpuCtrlFields> {
     public void set(int value) {
         super.set(value);
         addressIncrementControl.setIncrement(getVramAddressIncrement());
+        loopyRegister.updateNametable(getBaseNametableId());
     }
 
     public enum PpuCtrlFields {
