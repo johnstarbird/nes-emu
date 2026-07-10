@@ -1,6 +1,7 @@
 package com.jsb.nes.ppu;
 
 import com.jsb.nes.ppu.Oam.SpriteAttributes;
+import com.jsb.nes.ppu.register.PpuMask;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -39,14 +40,19 @@ public class PpuSpriteRenderer {
     }
 
     public void renderScanline(PpuContext context) {
-        if (context.currentScanline > LAST_VISIBLE_SCANLINE) {
+        Arrays.fill(context.spriteScanline, 0);
+        final PpuMask ppuMask = ppuRegisters.getPpuMask();
+        if (!ppuMask.isSpriteRenderingEnabled()) {
             return;
         }
-        Arrays.fill(context.spriteScanline, 0);
 
         SpriteAttributes[] sprites = spriteSorter.getSprites(context.currentScanline);
         for (SpriteAttributes sprite: sprites) {    // Sprites are listed in reverse id order
             writeSpriteToLine(context, sprite);
+        }
+
+        if (!ppuMask.isSpriteLeft8Shown()) {
+            Arrays.fill(context.spriteScanline, 0, 8, context.spritePalette[0][0]);
         }
     }
 

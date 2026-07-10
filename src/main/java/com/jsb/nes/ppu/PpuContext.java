@@ -14,11 +14,6 @@ public class PpuContext {
     public int currentDot;          // Current dot as measured over entire frame.
     public int currentNameTableId;  // ID of nametable that rendering starts in
 
-    // Scroll info
-    public int fineScrollX;
-    public int fineScrollY;
-    public int scanlineStartAddress;
-
     // Background info
     public int[][] backgroundPalette;
     public int[] backgroundTileIds = new int[SCREEN_WIDTH_IN_TILES + 1];   // Tile id of each tile in the current scanline

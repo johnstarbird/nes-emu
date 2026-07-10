@@ -1,8 +1,11 @@
 package com.jsb.nes.ppu;
 
+import com.jsb.nes.ppu.register.PpuMask;
 import com.jsb.nes.ppu.register.internal.Loopy;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+
+import java.util.Arrays;
 
 import static com.jsb.nes.ppu.PpuConstants.LAST_VISIBLE_SCANLINE;
 import static com.jsb.nes.ppu.PpuConstants.SCREEN_WIDTH_IN_TILES;
@@ -35,7 +38,9 @@ public class PpuBackgroundRenderer {
     }
 
     public void renderScanline(PpuContext context) {
-        if (context.currentScanline > LAST_VISIBLE_SCANLINE) {
+        final PpuMask ppuMask = ppuRegisters.getPpuMask();
+        if (!ppuMask.isBackgroundRenderingEnabled()) {
+            Arrays.fill(context.backgroundScanline, context.backgroundPalette[0][0]);
             return;
         }
 
@@ -57,15 +62,8 @@ public class PpuBackgroundRenderer {
             }
         }
 
-//        int patternTableId = ppuRegisters.getPpuCtrl().getBackgroundPatternTableId();
-//        int tileRow = loopyRegister.getFineY();   // i.e. row within the tile
-//        int pixel = 0;
-//        for (int i = 0; i < SCREEN_WIDTH_IN_TILES; i++) {
-//            int[] colorMap = renderHelper.getTileColorMapping(patternTableId, context.backgroundTileIds[i], tileRow);
-//            int paletteId = context.backgroundPaletteIds[i];
-//            for (int j = 0; j < TILE_WIDTH; j++) {
-//                context.backgroundScanline[pixel++] = context.backgroundPalette[paletteId][colorMap[j]];
-//            }
-//        }
+        if (!ppuMask.isBackgroundLeft8Shown()) {
+            Arrays.fill(context.backgroundScanline, 0, 8, context.backgroundPalette[0][0]);
+        }
     }
 }
