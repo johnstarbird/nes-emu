@@ -7,7 +7,6 @@ import jakarta.inject.Singleton;
 
 import java.util.Arrays;
 
-import static com.jsb.nes.ppu.PpuConstants.LAST_VISIBLE_SCANLINE;
 import static com.jsb.nes.ppu.PpuConstants.PRIORITY_FLAG;
 import static com.jsb.nes.ppu.PpuConstants.SPRITE0_FLAG;
 import static com.jsb.nes.ppu.PpuConstants.SPRITE_8x16_HEIGHT;
@@ -52,7 +51,7 @@ public class PpuSpriteRenderer {
         }
 
         if (!ppuMask.isSpriteLeft8Shown()) {
-            Arrays.fill(context.spriteScanline, 0, 8, context.spritePalette[0][0]);
+            Arrays.fill(context.spriteScanline, 0, 8, 0);
         }
     }
 

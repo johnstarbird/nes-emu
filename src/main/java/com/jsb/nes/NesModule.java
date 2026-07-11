@@ -25,20 +25,6 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 public class NesModule extends AbstractModule {
 
-    // TODO:  The "hello world" stuff was just to learn how JavaFX worked.  It should be
-    // TODO:  removed when I can figure out how without breaking anything.
-    @Qualifier
-    @Target({ FIELD, PARAMETER, METHOD })
-    @Retention(RUNTIME)
-    public @interface Message {}
-
-    @Provides
-    @Message
-    static String provideMessage() {
-        return "hello world";
-    }
-
-
     /*
      * Bindings from hardware-specific controllers to generic controllers
     */

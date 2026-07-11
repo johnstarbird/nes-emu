@@ -7,7 +7,6 @@ import jakarta.inject.Singleton;
 
 import java.util.Arrays;
 
-import static com.jsb.nes.ppu.PpuConstants.LAST_VISIBLE_SCANLINE;
 import static com.jsb.nes.ppu.PpuConstants.SCREEN_WIDTH_IN_TILES;
 import static com.jsb.nes.ppu.PpuConstants.TILE_WIDTH;
 import static com.jsb.nes.ppu.PpuConstants.VISIBLE_SCREEN_WIDTH;

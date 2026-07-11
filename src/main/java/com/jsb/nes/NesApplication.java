@@ -36,7 +36,7 @@ public class NesApplication extends Application {
 
         fxmlLoader.setControllerFactory(injector::getInstance);
         Scene scene = new Scene(fxmlLoader.load());
-        stage.setTitle("Hello!");
+        stage.setTitle("Emulate this!");
         stage.setScene(scene);
         stage.sizeToScene();
         stage.show();
