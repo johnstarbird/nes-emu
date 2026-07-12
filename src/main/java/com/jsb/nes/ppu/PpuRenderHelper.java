@@ -8,6 +8,7 @@ import static com.jsb.nes.ppu.MasterPalette.*;
 import static com.jsb.nes.ppu.PpuConstants.*;
 import static com.jsb.nes.ppu.PpuMemory.BACKGROUND_PALETTE_START;
 import static com.jsb.nes.ppu.PpuMemory.SPRITE_PALETTE_START;
+import static com.jsb.nes.ppu.TileColorMapper.tileColorMapping;
 
 /**
  * Helper methods for rendering.  The idea is to set up the palettes only once per frame, and to
@@ -16,9 +17,6 @@ import static com.jsb.nes.ppu.PpuMemory.SPRITE_PALETTE_START;
  */
 @Singleton
 public class PpuRenderHelper {
-    private static final int LOW_PLANE_MASK = 0b0000_0001;
-    private static final int HIGH_PLANE_MASK = 0b0000_0010;
-
     public final PpuRegisters registers;
     public final PpuMemory ppuMemory;
 
@@ -122,15 +120,8 @@ public class PpuRenderHelper {
         int tableStart = patternTableId == 0 ? PPU_PATTERN_TABLE_START : PPU_PATTERN_TABLE_2_START;
         int baseAddr = tableStart + (tileNum * TILE_BYTES) + lineNum;
         int lowPlane = ppuMemory.read(baseAddr);
-        int highPlane = ppuMemory.read(baseAddr + TILE_HEIGHT) << 1;
+        int highPlane = ppuMemory.read(baseAddr + TILE_HEIGHT);
 
-        int[] result = new int[TILE_WIDTH];
-        for (int i = TILE_WIDTH - 1; i >= 0; i--) {     // More significant bits are further left
-            result[i] = (highPlane & HIGH_PLANE_MASK) | (lowPlane & LOW_PLANE_MASK);
-            highPlane >>= 1;
-            lowPlane >>= 1;
-        }
-
-        return result;
+        return tileColorMapping(lowPlane, highPlane);
     }
 }
