@@ -3,8 +3,8 @@ package com.jsb.nes.ppu;
 import static com.jsb.nes.ppu.PpuConstants.TILE_WIDTH;
 
 /**
- * The tile renderer takes two bytes at a time, treating one as the high plane and the other as
- * the low plane.  The two bytes thusly define eight two-bit values, which are used as indices
+ * The NES tile renderer takes two bytes at a time, treating one as the high plane and the other
+ * as the low plane.  The two bytes thusly define eight two-bit values, which are used as indices
  * into the palettes to determine the eight pixel colors that make up a row of a tile.  We compute
  * those and return it as an array of eight ints, each a value from 0-3.
  * <br>

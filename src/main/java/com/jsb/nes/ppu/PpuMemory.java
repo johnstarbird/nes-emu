@@ -1,9 +1,9 @@
 package com.jsb.nes.ppu;
 
 import com.jsb.nes.common.events.Entity;
-import com.jsb.nes.common.events.Event;
 import com.jsb.nes.common.events.EventType;
 import com.jsb.nes.common.events.messages.LoadCartridgeEvent;
+import com.jsb.nes.common.events.messages.SetMirroringEvent;
 import jakarta.inject.Singleton;
 
 import java.util.function.BiConsumer;
@@ -53,20 +53,16 @@ public class PpuMemory {
     private BiConsumer<Integer, Integer> chrWrite;
 
     // VRAM.  Defined as int so I don't have to worry about signed bytes
-    private int[] vram = new int[VRAM_SIZE];
+    private final int[] vram = new int[VRAM_SIZE];
 
     // Palette RAM
-    private int[] palette = new int[PALETTE_SIZE];
+    private final int[] palette = new int[PALETTE_SIZE];
 
-    // The name table mirroring defined by the cartridge.  Mirroring can also change on the
-    // fly.  This capability might be used by the mapper using single-screen mapping to
-    // switch nametable banks partway through screen rendering.  I'm not implementing
-    // that right now, but probably will later.
-    private NameTableMirror definedMirroring;
-    private NameTableMirror currentMirroring;
+    private NameTableMirror mirrorMode;
 
     public PpuMemory() {
         EventType.LOAD_CARTRIDGE.listen(Entity.PPU, this::onCartridgeLoad);
+        EventType.SET_MIRRORING.listen(Entity.PPU, this::onSetMirroring);
     }
 
     public int read(int address) {
@@ -76,7 +72,7 @@ public class PpuMemory {
             if (address >= VRAM_MIRROR_START) {
                 address -= VRAM_MIRROR_OFFSET;
             }
-            return vram[currentMirroring.translate(address)];
+            return vram[mirrorMode.translate(address)];
         } else if (address >= PALETTE_MEMORY_START && address <= PALETTE_MEMORY_END) {
             // Mask off the base address and any mirroring to get the array index
             int paletteAddress = address & PALETTE_ADDRESS_MASK;
@@ -99,7 +95,7 @@ public class PpuMemory {
             if (address >= VRAM_MIRROR_START) {
                 address -= VRAM_MIRROR_OFFSET;
             }
-            vram[currentMirroring.translate(address)] = value & BYTE_MASK;
+            vram[mirrorMode.translate(address)] = value & BYTE_MASK;
         } else if (address >= PALETTE_MEMORY_START && address <= PALETTE_MEMORY_END) {
             // Mask off the base address and any mirroring to get the array index
             int paletteAddress = address & PALETTE_ADDRESS_MASK;
@@ -116,10 +112,10 @@ public class PpuMemory {
     /**
      * Callback to be invoked when a cartridge is loaded.  It sets the read and write handlers
      * for the cartridge's CHR memory.
-     * @param event The {@link Event} that describes the event.  If it's not an instance of
+     * @param event The {@link com.jsb.nes.common.events.Event} that describes the event.  If it's not an instance of
      *              {@link LoadCartridgeEvent}, it will be ignored.
      */
-    public void onCartridgeLoad(Event event) {
+    public void onCartridgeLoad(com.jsb.nes.common.events.Event event) {
         if (event instanceof LoadCartridgeEvent loadCartridgeEvent) {
             chrRead = loadCartridgeEvent.chrRead;
             chrWrite = loadCartridgeEvent.chrWrite;
@@ -128,17 +124,30 @@ public class PpuMemory {
             // mirroring means four-way.  If I decide to support any others, I'll add a mechanism
             // for the cartridge to manage the mirroring.
             int flags6 = loadCartridgeEvent.headerData.flags6();
+            // The name table mirroring defined by the cartridge.  Mirroring can also change on the
+            // fly.  This capability might be used by the mapper using single-screen mapping to
+            // switch nametable banks partway through screen rendering.  I'm not implementing
+            // that right now, but probably will later.
             if (flags6BitFields.flagFromField(ALTERNATIVE_ARRANGEMENT, flags6)) {
-                definedMirroring = NameTableMirror.FOUR_WAY;
+                mirrorMode = NameTableMirror.FOUR_WAY;
             } else {
                 if (flags6BitFields.fromField(NAMETABLE_ARRANGEMENT, flags6) == 0) {
-                    definedMirroring = NameTableMirror.HORIZONTAL;  // For vertical-scrolling games
+                    mirrorMode = NameTableMirror.HORIZONTAL;  // For vertical-scrolling games
                 } else {
-                    definedMirroring = NameTableMirror.VERTICAL;    // For horizontal-scrolling games
+                    mirrorMode = NameTableMirror.VERTICAL;    // For horizontal-scrolling games
                 }
             }
+        }
+    }
 
-            currentMirroring = definedMirroring;
+    /**
+     * The cartridge mapper has changed the current type of VRAM mirroring to be used
+     * @param event The {@link com.jsb.nes.common.events.Event} that describes the event.  If it's not an instance of
+     *              {@link SetMirroringEvent}, it will be ignored.
+     */
+    public void onSetMirroring(com.jsb.nes.common.events.Event event) {
+        if (event instanceof SetMirroringEvent setMirroringEvent) {
+            mirrorMode = setMirroringEvent.mirroring;
         }
     }
 }

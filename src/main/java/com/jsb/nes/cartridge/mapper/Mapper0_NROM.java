@@ -11,7 +11,7 @@ public class Mapper0_NROM extends Mapper {
     public void load(byte[] prgMemory, byte[] chrMemory) {
         this.prgMemory = prgMemory;
         this.chrMemory = chrMemory;
-        isPrgMirrored = (prgMemory.length == PRG_PAGESIZE);
+        isPrgMirrored = (prgMemory.length == PRG_16K_PAGESIZE);
     }
 
     @Override
@@ -20,7 +20,7 @@ public class Mapper0_NROM extends Mapper {
         // PRG_END is highest address, so no need to check upper range
         if (address >= PRG_START) {
             if (isPrgMirrored && address >= PRG_PAGE_2_START) {
-                address -= PRG_PAGESIZE;
+                address -= PRG_16K_PAGESIZE;
             }
             return prgMemory[address - PRG_START];
         }

@@ -33,6 +33,9 @@ public enum EventType implements Messenger<Event> {
     // and we can do what we want.  Read the cartridge data and initialize the mapper.
     LOAD_CARTRIDGE,
 
+    // Cartridge has changed the type of mirroring the PPU should use
+    SET_MIRRORING,
+
     /* ==========
      * CPU EVENTS
        ==========*/

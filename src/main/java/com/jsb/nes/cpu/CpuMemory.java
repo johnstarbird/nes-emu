@@ -140,7 +140,7 @@ public class CpuMemory {
         } else if (address == CONTROLLER1_ADDR) {
             controllers.setStrobe(value);
         } else if (address >= CARTRIDGE_START) {   // CARTRIDGE_END is end of addressable memory
-            prgWrite.accept(address,value);
+            prgWrite.accept(address, value);
         }
 
     }

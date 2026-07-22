@@ -9,5 +9,6 @@ public enum Entity {
     PPU,
     APU,
     DMA,
-    CARTRIDGE
+    CARTRIDGE,
+    TEST    // For unit testing
 }
