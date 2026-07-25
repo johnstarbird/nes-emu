@@ -1,5 +1,7 @@
 package com.jsb.nes.ppu;
 
+import com.jsb.nes.common.events.Entity;
+import com.jsb.nes.common.events.EventType;
 import com.jsb.nes.ppu.register.PpuMask;
 import com.jsb.nes.ppu.register.internal.Loopy;
 import jakarta.inject.Inject;
@@ -17,6 +19,7 @@ public class PpuBackgroundRenderer {
     private final PpuBackgroundRenderHelper backgroundRenderHelper;
     private final PpuRenderHelper renderHelper;
     private final Loopy loopyRegister;
+    private boolean isScrollChanged;    // Loopy has updated mid-row, and cached tiles may be out-of-date
 
     @Inject
     public PpuBackgroundRenderer(PpuRegisters ppuRegisters, PpuBackgroundRenderHelper backgroundRenderHelper,
@@ -25,6 +28,7 @@ public class PpuBackgroundRenderer {
         this.backgroundRenderHelper = backgroundRenderHelper;
         this.renderHelper = renderHelper;
         this.loopyRegister = loopyRegister;
+        EventType.SCROLL_UPDATE.listen(Entity.PPU, event -> isScrollChanged = true);
     }
 
     /**
@@ -32,8 +36,9 @@ public class PpuBackgroundRenderer {
      * changes during HBlank.
      * @param context Context to initialize
      */
-    public void initNextScanline(PpuContext context) {
+    private void initNextScanline(PpuContext context) {
         backgroundRenderHelper.loadTileInfoForRow(context);
+        isScrollChanged = false;
     }
 
     public void renderScanline(PpuContext context) {
@@ -43,7 +48,7 @@ public class PpuBackgroundRenderer {
             return;
         }
 
-        if (context.currentScanline == 0 || loopyRegister.getFineY() == 0) {
+        if (context.currentScanline == 0 || loopyRegister.getFineY() == 0 || isScrollChanged) {
             initNextScanline(context);
         }
 

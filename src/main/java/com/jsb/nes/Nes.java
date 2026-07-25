@@ -57,8 +57,8 @@ public class Nes implements Runnable {
 //        loadCartridge("/roms/ppu_split_statusbar.nes");
 //        loadCartridge("/roms/game_climber.nes");  // Mapper 0
 //        loadCartridge("/roms/bomberman.nes");     // Mapper 0
-//        loadCartridge("/roms/scroll.nes");  // Mapper 1
-        loadCartridge("/roms/MMC1Test.nes");  // Mapper 1
+        loadCartridge("/roms/scroll.nes");  // Mapper 1
+//        loadCartridge("/roms/MMC1Test.nes");  // Mapper 1
 //        loadCartridge("/roms/SuperMarioBros.nes");  // Mapper 0
 //        loadCartridge("/roms/ppu_sprite0hit.nes");
         start();

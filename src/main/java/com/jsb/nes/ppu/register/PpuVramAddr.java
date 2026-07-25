@@ -28,11 +28,13 @@ public class PpuVramAddr extends Register8 {
     }
 
     public void set(int value) {
+        value &= BYTE_MASK;
         if (registerLatch.isSecondWrite()) {
-            vramAddress.setLowByte(value & BYTE_MASK);
-            loopyRegister.updateOnPpuaddrWrite2();
+            vramAddress.setLowByte(value);
+            loopyRegister.updateOnPpuAddrWrite2(value);
         } else {
-            vramAddress.setHighByte(value & BYTE_MASK);
+            vramAddress.setHighByte(value);
+            loopyRegister.updateOnPpuAddrWrite1(value);
         }
     }
 }

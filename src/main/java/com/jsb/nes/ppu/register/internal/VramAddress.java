@@ -10,8 +10,6 @@ import jakarta.inject.Singleton;
  */
 @Singleton
 public class VramAddress {
-    private static int instanceCount = 0;
-
     private final AddressIncrementControl addressIncrementControl;
     private final PpuMemory ppuMemory;
     private final ByteUtil byteUtil;
@@ -20,7 +18,6 @@ public class VramAddress {
 
     @Inject
     public VramAddress(AddressIncrementControl addressIncrementControl, PpuMemory ppuMemory, ByteUtil byteUtil) {
-        System.out.printf("Creating instance %d of %s%n", ++instanceCount, getClass().getSimpleName());
         this.addressIncrementControl = addressIncrementControl;
         this.ppuMemory = ppuMemory;
         this.byteUtil = byteUtil;
@@ -35,17 +32,13 @@ public class VramAddress {
     }
 
     public int readAndIncrement() {
-//        System.out.printf("VRAM read and increment, address is $%04X\n", address);
         int data = ppuMemory.read(address);
         address += addressIncrementControl.getIncrementAmount();
-//        System.out.printf("Read value as 0x%02X, address is now $%04X\n", data, address);
         return data;
     }
 
     public void writeAndIncrement(int data) {
-//        System.out.printf("VRAM write and increment, write 0x%02X to address $%04X\n", data, address);
         ppuMemory.write(address, data);
         address += addressIncrementControl.getIncrementAmount();
-//        System.out.printf("Address is now $%04X\n", address);
     }
 }

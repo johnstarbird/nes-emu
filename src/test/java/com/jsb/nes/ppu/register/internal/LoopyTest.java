@@ -23,15 +23,16 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateXScroll(0b01110_101);
-        classUnderTest.updateYScroll(0b00011_010);
-        classUnderTest.updateNametable(0b01);
+        // This is the order the registers are typically written
+        classUnderTest.updateOnPpuAddrWrite1(0b00_01_00);     // Only nametable; all other data is overwritten
+        classUnderTest.updateOnScrollWrite2(0b00011_010);
+        classUnderTest.updateOnScrollWrite1(0b01110_101);
 
         int beforeV = classUnderTest.getV();
         int beforeVAddr = classUnderTest.getVAsAddressOffset();
         int beforeFineX = classUnderTest.getFineX();
         int beforeNametable = classUnderTest.getNametable();
-        classUnderTest.updateOnPpuaddrWrite2();
+        classUnderTest.updateOnPpuAddrWrite2(0b0110_1110);
         int afterV = classUnderTest.getV();
         int afterVAddr = classUnderTest.getVAsAddressOffset();
         int afterFineX = classUnderTest.getFineX();
@@ -53,9 +54,8 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateXScroll(0b00110_000);
         classUnderTest.updateNametable(0b01);
-        classUnderTest.updateOnPpuaddrWrite2();
+        classUnderTest.updateOnPpuAddrWrite2(0b0000_0110);  // Overwrites coarse X
         int beforeAddr = classUnderTest.getVAsAddressOffset();
         classUnderTest.incrementXScroll();
         int afterAddr = classUnderTest.getVAsAddressOffset();
@@ -70,9 +70,8 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateXScroll(0b11111_000);
         classUnderTest.updateNametable(0b11);
-        classUnderTest.updateOnPpuaddrWrite2();
+        classUnderTest.updateOnPpuAddrWrite2(0b000_11111);  // Overwrites coarse X
         int beforeAddr = classUnderTest.getVAsAddressOffset();
         classUnderTest.incrementXScroll();
         int afterAddr = classUnderTest.getVAsAddressOffset();
@@ -87,9 +86,9 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateYScroll(0b01101_001);
+        classUnderTest.updateOnScrollWrite2(0b01101_001);
         classUnderTest.updateNametable(0b01);
-        classUnderTest.updateOnPpuaddrWrite2();
+        classUnderTest.updateOnPpuAddrWrite2(0b101_00000);  // Low 3 bits of coarse Y are overwritten
         int beforeV = classUnderTest.getV();
         classUnderTest.incrementYScroll();
         int afterV = classUnderTest.getV();
@@ -104,9 +103,9 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateYScroll(0b01101_111);
+        classUnderTest.updateOnScrollWrite2(0b01101_111);
         classUnderTest.updateNametable(0b01);
-        classUnderTest.updateOnPpuaddrWrite2();
+        classUnderTest.updateOnPpuAddrWrite2(0b101_00000);  // Low 3 bits of coarse Y are overwritten
         int beforeV = classUnderTest.getV();
         classUnderTest.incrementYScroll();
         int afterV = classUnderTest.getV();
@@ -121,9 +120,9 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateYScroll(0b11101_111);
+        classUnderTest.updateOnScrollWrite2(0b11101_111);
         classUnderTest.updateNametable(0b11);
-        classUnderTest.updateOnPpuaddrWrite2();
+        classUnderTest.updateOnPpuAddrWrite2(0b101_00000);  // Low 3 bits of coarse Y are overwritten
         int beforeV = classUnderTest.getV();
         classUnderTest.incrementYScroll();
         int afterV = classUnderTest.getV();
@@ -138,9 +137,9 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateYScroll(0b11110_111);
+        classUnderTest.updateOnScrollWrite2(0b11110_111);
         classUnderTest.updateNametable(0b11);
-        classUnderTest.updateOnPpuaddrWrite2();
+        classUnderTest.updateOnPpuAddrWrite2(0b110_00000);  // Low 3 bits of coarse Y are overwritten
         int beforeV = classUnderTest.getV();
         classUnderTest.incrementYScroll();
         int middleV = classUnderTest.getV();
@@ -158,10 +157,10 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateXScroll(0b00110_010);
+        classUnderTest.updateOnScrollWrite1(0b00110_010);
         classUnderTest.updateNametable(0b01);
-        classUnderTest.updateOnPpuaddrWrite2();
-        classUnderTest.updateXScroll(0b01000_010);
+        classUnderTest.updateOnPpuAddrWrite2(0b000_00110);
+        classUnderTest.updateOnScrollWrite1(0b01000_010);
         classUnderTest.updateNametable(0b10);
 
         int beforeAddr = classUnderTest.getVAsAddressOffset();
@@ -182,10 +181,10 @@ public class LoopyTest {
         // Arrange
 
         // Act
-        classUnderTest.updateYScroll(0b01101_001);
+        classUnderTest.updateOnScrollWrite2(0b01101_001);
         classUnderTest.updateNametable(0b01);
-        classUnderTest.updateOnPpuaddrWrite2();
-        classUnderTest.updateYScroll(0b01011_101);
+        classUnderTest.updateOnPpuAddrWrite2(0b101_00000);
+        classUnderTest.updateOnScrollWrite2(0b01011_101);
         classUnderTest.updateNametable(0b10);
         int beforeV = classUnderTest.getV();
         classUnderTest.resetYScroll();

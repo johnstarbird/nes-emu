@@ -28,10 +28,10 @@ public class PpuScroll extends Register8 {
     public void set(int value) {
         if (registerLatch.isSecondWrite()) {
             yScroll = value & ByteUtil.BYTE_MASK;
-            loopy.updateYScroll(value);
+            loopy.updateOnScrollWrite2(value);
         } else {
             xScroll = value & ByteUtil.BYTE_MASK;
-            loopy.updateXScroll(value);
+            loopy.updateOnScrollWrite1(value);
         }
     }
 

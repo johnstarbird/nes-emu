@@ -1,6 +1,10 @@
 package com.jsb.nes.ppu.register.internal;
 
+import com.jsb.nes.common.BitFields;
+import com.jsb.nes.common.events.EventType;
+import com.jsb.nes.common.events.messages.ScrollUpdateEvent;
 import com.jsb.nes.ppu.DotScheduler;
+import com.jsb.nes.ppu.register.PpuCtrl;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -53,6 +57,13 @@ public class Loopy {
     private int tNametable;
     private int fineX;
 
+    // Bitfields for accessing various pieces of register
+    private final BitFields<PpuCtrl.PpuCtrlFields> ppuCtrlFields = new BitFields<>(PpuCtrl.PpuCtrlFields.class);
+    private final BitFields<ScrollRegister> scrollFields = new BitFields<>(ScrollRegister.class);
+    private final BitFields<VramRegister1> vramRegister1Fields = new BitFields<>(VramRegister1.class);
+    private final BitFields<VramRegister2> vramRegister2Fields = new BitFields<>(VramRegister2.class);
+    private final BitFields<CoarseYSplit> coarseYSplitFields = new BitFields<>(CoarseYSplit.class);
+
     @Inject
     public Loopy(DotScheduler dotScheduler) {
         // These events happen on all visible scanlines, plus pre-render
@@ -87,16 +98,6 @@ public class Loopy {
         v = (v << COARSE_SCROLL_BITS) | vCoarseY;
         v = (v << COARSE_SCROLL_BITS) | vCoarseX;
         return v;
-    }
-
-    public void updateXScroll(int newValue) {
-        tCoarseX = newValue >> FINE_SCROLL_BITS;
-        fineX = newValue & FINE_SCROLL_MASK;
-    }
-
-    public void updateYScroll(int newValue) {
-        tCoarseY = newValue >> FINE_SCROLL_BITS;
-        tFineY = newValue & FINE_SCROLL_MASK;
     }
 
     public void updateNametable(int newValue) {
@@ -182,12 +183,93 @@ public class Loopy {
     }
 
     /**
+     * PPU_CTRL has just been written.  Update the nametable in t.
+     * @param value The value written into the PPU_CTRL register
+     */
+    public void updateOnPpuCtrlWrite(int value) {
+        tNametable = ppuCtrlFields.fromField(PpuCtrl.PpuCtrlFields.BASE_NAMETABLE_ID, value);
+    }
+
+    /**
+     * PPU_SCROLL has just been written with write latch false.  Update the X scroll.
+     * @param value The value written into the PPU_SCROLL register
+     */
+    public void updateOnScrollWrite1(int value) {
+        tCoarseX = scrollFields.fromField(ScrollRegister.COARSE, value);
+        fineX = scrollFields.fromField(ScrollRegister.FINE, value);
+    }
+
+    /**
+     * PPU_SCROLL has just been written with write latch true.  Update the Y scroll.
+     * @param value The value written into the PPU_SCROLL register
+     */
+    public void updateOnScrollWrite2(int value) {
+        tCoarseY = scrollFields.fromField(ScrollRegister.COARSE, value);
+        tFineY = scrollFields.fromField(ScrollRegister.FINE, value);
+    }
+
+    /**
+     * PPU_ADDR has just been written with write latch false.  Update the affected fields in t.
+     * Note that fine Y is three bits, but the VRAM addr register only gives us two.  That's just
+     * how it works; the high bit is lost.
+     * @param value The value written into the PPU_ADDR register
+     */
+    public void updateOnPpuAddrWrite1(int value) {
+        tFineY = vramRegister1Fields.fromField(VramRegister1.FINE_Y, value);
+        tNametable = vramRegister1Fields.fromField(VramRegister1.NAMETABLE, value);
+
+        int newHighCoarseY = vramRegister1Fields.fromField(VramRegister1.HIGH_COARSE_Y, value);
+        tCoarseY = coarseYSplitFields.setField(CoarseYSplit.HIGH, tCoarseY, newHighCoarseY);
+    }
+
+    /**
+     * PPU_ADDR has just been written with write latch false.  Update the affected fields in t.
+     * Then update v with values from t.
+     * @param value The value written into the PPU_ADDR register
+     */
+    public void updateOnPpuAddrWrite2(int value) {
+        tCoarseX = vramRegister2Fields.fromField(VramRegister2.COARSE_X, value);
+        int newLowCoarseY = vramRegister2Fields.fromField(VramRegister2.LOW_COARSE_Y, value);
+        tCoarseY = coarseYSplitFields.setField(CoarseYSplit.LOW, tCoarseY, newLowCoarseY);
+
+        copyT2V();
+    }
+
+
+    /**
      * The PPUADDR second-byte has been written, so copy T to V.
      */
-    public void updateOnPpuaddrWrite2() {
-        vCoarseX = tCoarseX;
-        vCoarseY = tCoarseY;
-        vFineY = tFineY;
-        vNametable = tNametable;
+    public void copyT2V() {
+        if ((vCoarseX != tCoarseX) || (vCoarseY != tCoarseY) || (vFineY != tFineY) || (vNametable != tNametable)) {
+            vCoarseX = tCoarseX;
+            vCoarseY = tCoarseY;
+            vFineY = tFineY;
+            vNametable = tNametable;
+            ScrollUpdateEvent event = new ScrollUpdateEvent();
+            EventType.SCROLL_UPDATE.notify(event);
+        }
+    }
+
+    private enum ScrollRegister {
+        @BitFields.BitField(offset=0, size = 3) FINE,
+        @BitFields.BitField(offset=3, size = 5) COARSE,
+    }
+
+    // One of the weird artifacts of the VRAM writes is that the two writes split the coarse Y value.
+    // We have to update the register in pieces.
+
+    private enum VramRegister1 {
+        @BitFields.BitField(offset=0, size=2) HIGH_COARSE_Y,
+        @BitFields.BitField(offset=2, size=2) NAMETABLE,
+        @BitFields.BitField(offset=4, size=2) FINE_Y,
+    }
+    private enum VramRegister2 {
+        @BitFields.BitField(offset=0, size=5) COARSE_X,
+        @BitFields.BitField(offset=5, size=3) LOW_COARSE_Y,
+    }
+
+    private enum CoarseYSplit {
+        @BitFields.BitField(offset=0, size=3) LOW,
+        @BitFields.BitField(offset=3, size=2) HIGH,
     }
 }
