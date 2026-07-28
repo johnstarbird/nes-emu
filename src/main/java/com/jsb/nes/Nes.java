@@ -22,7 +22,7 @@ import static java.lang.Thread.sleep;
 
 public class Nes implements Runnable {
     private static final long CPU_CYCLES_PER_SECOND = 1_789_773;
-    private static final long QUANTA_PER_SECOND = 180;  // How many times per second we sleep
+    private static final long QUANTA_PER_SECOND = 120;  // How many times per second we sleep
     private static final long CPU_CYCLES_PER_QUANTUM = CPU_CYCLES_PER_SECOND / QUANTA_PER_SECOND;
     private static final long NANOS_PER_QUANTUM = 1_000_000_000 / QUANTA_PER_SECOND;
 

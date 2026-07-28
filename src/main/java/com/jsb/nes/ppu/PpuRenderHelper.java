@@ -17,13 +17,15 @@ import static com.jsb.nes.ppu.TileColorMapper.tileColorMapping;
  */
 @Singleton
 public class PpuRenderHelper {
-    public final PpuRegisters registers;
-    public final PpuMemory ppuMemory;
+    private final PpuRegisters registers;
+    private final PpuMemory ppuMemory;
+    private final DotScheduler dotScheduler;
 
     @Inject
-    public PpuRenderHelper(PpuRegisters registers, PpuMemory ppuMemory) {
+    public PpuRenderHelper(PpuRegisters registers, PpuMemory ppuMemory, DotScheduler dotScheduler) {
         this.registers = registers;
         this.ppuMemory = ppuMemory;
+        this.dotScheduler = dotScheduler;
     }
 
     /**
@@ -68,15 +70,14 @@ public class PpuRenderHelper {
             }
 
             // Set the sprite0 hit flag if pixel is sprite0, and both background and sprite are visible.
-            if ((spriteColor & (SPRITE0_FLAG | BACKDROP_FLAG)) == SPRITE0_FLAG
+            if (!sprite0Hit && (spriteColor & (SPRITE0_FLAG | BACKDROP_FLAG)) == SPRITE0_FLAG
                     && (backgroundColor & BACKDROP_FLAG) != BACKDROP_FLAG) {
                 sprite0Hit = true;
+                dotScheduler.scheduleOneShot(context.currentScanline, i,
+                        () -> registers.getPpuStatus().setSprite0Hit(true));
             }
 
             context.scanlineOutput[i] = finalColor | FULL_ALPHA;
-            if (sprite0Hit) {
-                registers.getPpuStatus().setSprite0Hit(true);
-            }
         }
     }
 
